@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#132c39">
 <title>اعرف مستواك | English Level Test</title>
-<meta name="description" content="اختبار مجاني لتقدير مستواك في اللغة الإنجليزية من A1 إلى C2.">
+<meta name="description" content="اختبار مجاني لتقدير مستوى اللغة الإنجليزية من A1 إلى C2، يشمل الاستماع والقراءة والقواعد والمفردات ومهام المحادثة والكتابة.">
 <style>
 :root{--navy:#132c39;--dark:#102530;--ink:#203341;--muted:#5a6c76;--teal:#097d79;--teal-light:#e0f2ee;--yellow:#f5c861;--white:#fff;--line:#dce5e6;--bg:#f3f7f7}
 *{box-sizing:border-box}
@@ -33,26 +33,41 @@ h1,h2,h3,p{margin:0}h1{font-size:clamp(38px,6vw,64px);line-height:1.18;letter-sp
 @media(max-width:820px){main{padding:25px 15px}.hero{grid-template-columns:1fr;gap:28px;padding:32px 23px}.level-art{height:200px;max-width:500px;width:100%;padding:22px 20px 16px}.art-title{top:8px;left:16px;font-size:10px}.facts{gap:9px}.fact{padding:16px 11px;flex-direction:column;align-items:flex-start;gap:7px}.fact strong{font-size:16px}.fact span:last-child{font-size:12px}.fact-icon{width:35px;height:35px;font-size:18px}.info{grid-template-columns:1fr;padding:21px}.quiz-layout{grid-template-columns:1fr}.question{padding:23px 17px}.side{padding:15px}.navigator{grid-template-columns:repeat(12,1fr)}.result-head{padding:23px 19px;gap:13px}.level-circle{min-width:84px;min-height:90px;font-size:35px}.result-head h2{font-size:22px}.results-grid{grid-template-columns:1fr}.result-card,.review{padding:18px}.header-note{font-size:11px}header{height:65px}.brand span:last-child{font-size:15px}.brand-mark{width:34px;height:34px}}
 @media(max-width:400px){.navigator{grid-template-columns:repeat(9,1fr)}.hero h1{font-size:40px}.header-note{display:none}.actions button{padding:10px 12px}}
 @media print{header,footer,.result-actions,#home,#test{display:none!important}body,main{background:#fff;padding:0}.panel{box-shadow:none;break-inside:avoid}.result-head{color:#111;background:#e8f2ef}.result-head h2,.result-head p,.result-head .eyebrow,.level-circle{color:#132c39!important}}
+.skill-entry{margin:18px 0 26px}.skill-entry h2{font-size:20px;margin-bottom:12px}.skill-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.skill-card{padding:22px;display:flex;flex-direction:column;gap:9px}.skill-card .skill-title{display:flex;align-items:center;gap:10px}.skill-card h3{font-size:20px}.skill-card p{color:var(--muted);font-size:14px;line-height:1.7}.skill-card .secondary{width:100%;margin-top:auto;color:var(--teal);border-color:#afcfca}
+.audio-panel{background:#eff8f6;border:1px solid #c7e1dc;border-radius:13px;padding:16px 19px;margin:0 0 20px;direction:rtl}.audio-panel .audio-head{font-weight:bold;color:var(--navy);margin-bottom:5px}.audio-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.audio-status{font-size:14px;color:var(--muted)}.audio-panel button{font-weight:bold}.audio-panel .skip-link{padding:0;background:none;border:0;text-decoration:underline;color:#345963;font-size:13px;margin-top:10px}.choice:disabled{opacity:.58;cursor:not-allowed}
+.skill-shell{max-width:850px;margin:auto}.skill-header{background:var(--navy);border-radius:20px;color:white;padding:27px 30px;margin-bottom:18px;display:flex;align-items:center;justify-content:space-between;gap:16px}.skill-header h2{font-size:25px}.skill-header p{font-size:14px;color:#c8dde0;margin-top:5px}.skill-header label{font-size:13px;color:#d9e8e8;display:block}.skill-select{min-width:105px;padding:10px 16px;border:1px solid #91aaa8;background:#fff;color:var(--ink);font:700 16px Arial;border-radius:9px;direction:ltr;text-align:center}.practice-panel{padding:25px 28px;margin-bottom:14px}.practice-panel h3{font-size:19px;margin-bottom:10px}.english-task{background:#f1f7f7;border-left:4px solid #78aba4;border-radius:7px;padding:16px 18px;direction:ltr;text-align:left;font-size:16px;line-height:1.7;margin:12px 0}.english-task p+p{margin-top:8px}.turn-card{border:1px solid var(--line);border-radius:12px;padding:17px;margin-top:12px}.turn-card h4{direction:ltr;text-align:left;font-size:17px;margin:0 0 8px;font-weight:600}.turn-card .turn-label{font-size:13px;color:var(--muted);margin-bottom:5px}.turn-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.turn-actions button{padding:10px 14px;min-height:44px;font-size:14px}.turn-actions .record{background:#fff;color:#9e3434;border-color:#dfc9c9}.turn-actions .record.recording{background:#ad3535;color:white;border-color:#ad3535}.turn-audio{width:100%;margin:10px 0 0}.turn-status{font-size:13px;color:var(--muted);margin-top:7px;min-height:20px}.writing-box{width:100%;min-height:220px;border:1px solid #b8cece;background:#fff;border-radius:10px;padding:16px;font:16px/1.7 Arial,sans-serif;color:var(--ink);direction:ltr;text-align:left;resize:vertical}.writing-box:focus{outline:2px solid var(--teal);outline-offset:2px}.word-line{display:flex;justify-content:space-between;gap:10px;margin-top:6px;font-size:13px;color:var(--muted)}.rubric-note{font-size:14px;color:var(--muted);margin-bottom:14px}.rubric-row{border-top:1px solid var(--line);padding:13px 0;margin:0;min-inline-size:0;border-left:0;border-right:0;border-bottom:0}.rubric-row legend{font-weight:600;font-size:15px;padding-top:6px}.rubric-options{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.rubric-choice{display:flex;align-items:center;gap:6px;border:1px solid var(--line);padding:8px 11px;border-radius:9px;font-size:14px;cursor:pointer}.rubric-choice:has(input:checked){border-color:var(--teal);background:var(--teal-light)}.rubric-choice input{accent-color:var(--teal)}.self-result{background:var(--teal-light);border:1px solid #b5dad4;border-radius:12px;padding:15px;margin-top:14px}.self-result strong{display:block;color:#096863;font-size:18px;margin-bottom:4px}.self-result p{font-size:14px}.production-result{padding:24px;margin-top:16px}.production-result h3{font-size:19px;margin-bottom:9px}.production-result .skill-grid{gap:10px;margin-top:12px}.production-summary{background:#f4f8f7;border-radius:10px;padding:14px;display:flex;flex-direction:column;gap:8px}.production-summary h4{font-size:16px;margin:0}.production-summary p{font-size:14px;color:var(--muted)}.practice-footer{display:flex;gap:10px;justify-content:space-between;align-items:center;flex-wrap:wrap}.practice-error{font-size:14px;color:#a93f3a;margin-top:10px}.privacy-note{font-size:13px;color:var(--muted);margin-top:10px}.audio-panel .primary{min-height:44px;padding:9px 16px}
+@media(max-width:820px){.skill-grid{grid-template-columns:1fr}.skill-header{padding:22px 17px}.skill-header h2{font-size:21px}.skill-header p{font-size:13px}.practice-panel,.production-result{padding:19px 16px}.skill-card{padding:18px}.audio-panel{padding:12px}.turn-card{padding:13px}.rubric-choice{padding:7px 9px;font-size:13px}.skill-header .skill-select{min-width:80px}.word-line{flex-wrap:wrap}}
+@media print{#speaking,#writing{display:none!important}.production-result button{display:none!important}.production-result{break-inside:avoid}}
 </style>
 </head>
 <body>
 <header><div class="brand"><span class="brand-mark">EN</span><span>اعرف مستواك</span></div><span class="header-note">English Placement Test</span></header>
 <main>
 <section id="home" class="screen active" aria-labelledby="homeTitle">
-<div class="hero"><div><div class="eyebrow">اختبار تحديد المستوى في اللغة الإنجليزية</div><h1 id="homeTitle">اعرف مستواك</h1><p>اختبر فهمك للغة الإنجليزية واكتشف مستواك التقريبي وفق المستويات الدولية من المبتدئ إلى المتقدم.</p><button class="primary" id="start">ابدأ الاختبار مجانًا</button><small>بدون تسجيل · تظهر النتيجة فور الانتهاء</small></div><div class="level-art" aria-label="المستويات من A1 إلى C2"><span class="art-title">CEFR LEVELS</span><div class="bar">A1</div><div class="bar">A2</div><div class="bar">B1</div><div class="bar">B2</div><div class="bar">C1</div><div class="bar">C2</div></div></div>
-<div class="facts"><div class="fact panel"><span class="fact-icon">✓</span><div><strong>36 سؤالًا</strong><span>اختيار من متعدد</span></div></div><div class="fact panel"><span class="fact-icon">◷</span><div><strong>20 إلى 30 دقيقة</strong><span>وقت تقريبي بلا مؤقت</span></div></div><div class="fact panel"><span class="fact-icon">▥</span><div><strong>A1 – C2</strong><span>ست درجات من الصعوبة</span></div></div></div>
-<div class="info panel"><div><h2>قبل أن تبدأ</h2><ul><li>أجب بنفسك عن الأسئلة دون ترجمة أو مساعدة.</li><li>يقيس الاختبار القواعد والمفردات وفهم المقروء.</li><li>لا يقيس الاستماع أو المحادثة أو الكتابة؛ النتيجة مؤشر تعليمي غير معتمد.</li></ul></div><div class="sources"><h2>المرجعية</h2><p>أسئلة أصلية مستوحاة من صيغة اختبارات تحديد المستوى الدولية ومؤشرات الإطار الأوروبي المرجعي المشترك للغات.</p><a target="_blank" rel="noopener" href="https://www.cambridgeenglish.org/test-your-english/general-english/">Cambridge English – Test Your English</a><a target="_blank" rel="noopener" href="https://learnenglish.britishcouncil.org/english-levels/online-english-level-test">British Council – English level test</a><a target="_blank" rel="noopener" href="https://www.coe.int/en/web/common-european-framework-reference-languages/table-1-cefr-3.3-common-reference-levels-global-scale">Council of Europe – CEFR levels</a></div></div>
+<div class="hero"><div><div class="eyebrow">اختبار تحديد المستوى في اللغة الإنجليزية</div><h1 id="homeTitle">اعرف مستواك</h1><p>اختبر مستواك التقريبي في القواعد والمفردات والقراءة والاستماع، وجرّب مهام المحادثة والكتابة من المبتدئ إلى المتقدم.</p><button class="primary" id="start">ابدأ الاختبار مجانًا</button><small>بدون تسجيل · تظهر النتيجة فور الانتهاء</small></div><div class="level-art" aria-label="المستويات من A1 إلى C2"><span class="art-title">CEFR LEVELS</span><div class="bar">A1</div><div class="bar">A2</div><div class="bar">B1</div><div class="bar">B2</div><div class="bar">C1</div><div class="bar">C2</div></div></div>
+<div class="facts"><div class="fact panel"><span class="fact-icon">✓</span><div><strong>48 سؤالًا</strong><span>اختيار من متعدد + استماع</span></div></div><div class="fact panel"><span class="fact-icon">◷</span><div><strong>30 إلى 40 دقيقة</strong><span>للأسئلة الموضوعية تقريبًا</span></div></div><div class="fact panel"><span class="fact-icon">▥</span><div><strong>A1 – C2</strong><span>ست درجات من الصعوبة</span></div></div></div>
+<div class="skill-entry"><h2>اختبر المحادثة والكتابة</h2><div class="skill-grid"><article class="panel skill-card"><div class="skill-title"><span class="fact-icon" aria-hidden="true">◉</span><h3>المحادثة</h3></div><p>اختر مستواك، أجب صوتيًا عن موقف وأسئلة بالإنجليزية، ثم استمع لإجاباتك وقيّمها.</p><button class="secondary" id="homeSpeaking">ابدأ اختبار المحادثة</button></article><article class="panel skill-card"><div class="skill-title"><span class="fact-icon" aria-hidden="true">✎</span><h3>الكتابة</h3></div><p>اكتب رسالة أو مقالًا وفق مستوى المهمة، وتحقق من عدد الكلمات وقيّم كتابتك.</p><button class="secondary" id="homeWriting">ابدأ اختبار الكتابة</button></article></div></div><div class="info panel"><div><h2>قبل أن تبدأ</h2><ul><li>أجب بنفسك عن الأسئلة دون ترجمة أو مساعدة.</li><li>يقيس الاختبار القواعد والمفردات وفهم المقروء والاستماع.</li><li>الاستماع باستخدام صوت إنجليزي اصطناعي من جهازك؛ يُفضّل استخدام السماعات.</li><li>المحادثة والكتابة مهام مستقلة بتقييم ذاتي. النتيجة مؤشر تعليمي غير معتمد.</li></ul></div><div class="sources"><h2>المرجعية</h2><p>أسئلة أصلية مستوحاة من صيغة اختبارات تحديد المستوى الدولية ومؤشرات الإطار الأوروبي المرجعي المشترك للغات.</p><a target="_blank" rel="noopener" href="https://www.cambridgeenglish.org/test-your-english/general-english/">Cambridge English – Test Your English</a><a target="_blank" rel="noopener" href="https://learnenglish.britishcouncil.org/english-levels/online-english-level-test">British Council – English level test</a><a target="_blank" rel="noopener" href="https://www.coe.int/en/web/common-european-framework-reference-languages/table-1-cefr-3.3-common-reference-levels-global-scale">Council of Europe – CEFR levels</a></div></div>
 </section>
 <section id="test" class="screen" aria-labelledby="questionText">
-<div class="test-top"><span class="pill" id="progressLabel">السؤال 1 من 36</span><span id="answeredLabel" aria-live="polite">تمت الإجابة: 0</span></div><div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="36" aria-valuenow="0"><span id="progressFill"></span></div>
-<div class="quiz-layout"><div class="question panel"><div class="context" id="category"></div><div id="passage" class="passage hidden"></div><h2 class="q-text" id="questionText" tabindex="-1"></h2><div class="options" id="choices" role="group" aria-label="Answer choices"></div><div class="actions"><button class="primary" id="next">التالي</button><button class="secondary" id="previous">السابق</button></div><p class="smallnote" id="answerHint" aria-live="polite"></p></div>
+<div class="test-top"><span class="pill" id="progressLabel">السؤال 1 من 48</span><span id="answeredLabel" aria-live="polite">تمت الإجابة: 0</span></div><div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="48" aria-valuenow="0"><span id="progressFill"></span></div>
+<div class="quiz-layout"><div class="question panel"><div class="context" id="category"></div><div id="passage" class="passage hidden"></div><div class="audio-panel hidden" id="listeningAudio"><p class="audio-head">اختبار الاستماع</p><div class="audio-actions"><button class="primary" id="playAudio">استمع إلى المقطع</button><span class="audio-status" id="audioStatus" aria-live="polite"></span></div><p class="smallnote">المقطع بصوت إنجليزي اصطناعي من المتصفح. يمكنك سماعه مرتين.</p><button type="button" id="skipListening" class="skip-link">تخطي قسم الاستماع</button></div><h2 class="q-text" id="questionText" tabindex="-1"></h2><div class="options" id="choices" role="group" aria-label="Answer choices"></div><div class="actions"><button class="primary" id="next">التالي</button><button class="secondary" id="previous">السابق</button></div><p class="smallnote" id="answerHint" aria-live="polite"></p></div>
 <aside class="side panel"><h3>خريطة الأسئلة</h3><div class="navigator" id="navigator"></div><p class="smallnote">يمكنك العودة لأي سؤال وتغيير إجابتك قبل عرض النتيجة.</p><button class="secondary" id="exit" style="margin-top:15px;width:100%">إنهاء ومحاولة جديدة</button></aside></div>
 </section>
 <section id="result" class="screen" aria-labelledby="resultTitle">
-<div class="result-head"><div class="level-circle" id="levelCode"></div><div><div class="eyebrow">نتيجتك التقديرية</div><h2 id="resultTitle" tabindex="-1"></h2><p id="levelDescription"></p></div></div>
+<div class="result-head"><div class="level-circle" id="levelCode"></div><div><div class="eyebrow">نتيجتك الموضوعية التقديرية</div><h2 id="resultTitle" tabindex="-1"></h2><p id="levelDescription"></p></div></div>
 <div class="results-grid"><div class="panel result-card"><h3>النتيجة حسب المهارة</h3><div id="overall"></div><div id="skillScores"></div></div><div class="panel result-card"><h3>النتيجة حسب مستوى الأسئلة</h3><div id="levelScores"></div></div></div>
-<div class="warning" id="guidance"></div><div class="result-actions"><button class="primary" id="showReview">راجع الإجابات والتفسيرات</button><button class="secondary" id="print">طباعة النتيجة</button><button class="secondary" id="restart">اختبار جديد</button></div>
-<div id="review" class="review panel hidden"><h3>مراجعة الإجابات</h3><div id="reviewItems"></div></div><p class="smallnote">طريقة التقدير: يُعد المستوى متحققًا مبدئيًا عند الإجابة الصحيحة عن 4 من 6 أسئلة على الأقل، مع تحقق المستويات السابقة بالتتابع. هذا معيار تعليمي تجريبي غير معاير رسميًا.</p>
+<div class="warning" id="guidance"></div><div class="panel production-result"><h3>المحادثة والكتابة</h3><p class="smallnote">استكمل مهاراتك الإنتاجية بمهام مستقلة وتقييم ذاتي لا يدخل في الدرجة الموضوعية.</p><div class="skill-grid"><div class="production-summary"><h4>المحادثة</h4><p id="speakingSummary">لم تُستكمل المهمة بعد.</p><button id="speakingResult" class="secondary">ابدأ مهمة المحادثة</button></div><div class="production-summary"><h4>الكتابة</h4><p id="writingSummary">لم تُستكمل المهمة بعد.</p><button id="writingResult" class="secondary">ابدأ مهمة الكتابة</button></div></div></div><div class="result-actions"><button class="primary" id="showReview">راجع الإجابات والتفسيرات</button><button class="secondary" id="print">طباعة النتيجة</button><button class="secondary" id="restart">اختبار جديد</button></div>
+<div id="review" class="review panel hidden"><h3>مراجعة الإجابات</h3><div id="reviewItems"></div></div><p class="smallnote" id="method"></p>
+</section>
+<section id="speaking" class="screen" aria-labelledby="speakingTitle">
+<div class="skill-shell"><div class="skill-header"><div><h2 id="speakingTitle" tabindex="-1">اختبار المحادثة</h2><p>محادثة موجهة بالإنجليزية وتقييم ذاتي</p></div><div><label for="speakingLevel">مستوى المهمة</label><select id="speakingLevel" class="skill-select" aria-label="مستوى مهمة المحادثة"></select></div></div>
+<div class="panel practice-panel"><h3>الموقف والأسئلة</h3><p>استمع إلى السؤال أو اقرأه، ثم سجّل إجابتك بالإنجليزية. إذا لم يتوفر الميكروفون يمكنك الإجابة بصوت عالٍ دون تسجيل.</p><div id="speakingSituation" class="english-task"></div><div id="speakingTurns"></div><p class="privacy-note">لا يبدأ التسجيل إلا بموافقتك؛ يبقى التسجيل داخل صفحة المتصفح ولا يُرسل إلى الموقع. احفظه إذا أردت الاحتفاظ به قبل مغادرة الصفحة.</p></div>
+<div class="panel practice-panel"><h3>قيّم محادثتك بعد الإجابة</h3><p class="rubric-note">استمع إلى إجاباتك واختر الوصف الأقرب لما استطعت فعله. هذا تقييم ذاتي للمهمة وليس تصحيحًا آليًا للنطق.</p><div id="speakingRubric"></div><div class="practice-footer"><button class="primary" id="scoreSpeaking">اعرض تقييمي الذاتي</button><button class="secondary" id="backSpeaking">عودة</button></div><p class="practice-error" id="speakingError" aria-live="polite"></p><div class="self-result hidden" id="speakingFeedback" aria-live="polite"></div></div></div>
+</section>
+<section id="writing" class="screen" aria-labelledby="writingTitle">
+<div class="skill-shell"><div class="skill-header"><div><h2 id="writingTitle" tabindex="-1">اختبار الكتابة</h2><p>مهمة مكتوبة بالإنجليزية وتقييم ذاتي</p></div><div><label for="writingLevel">مستوى المهمة</label><select id="writingLevel" class="skill-select" aria-label="مستوى مهمة الكتابة"></select></div></div>
+<div class="panel practice-panel"><h3>مهمة الكتابة</h3><div id="writingPrompt" class="english-task"></div><label for="writingResponse" style="display:block;font-weight:bold;margin:12px 0 6px">اكتب إجابتك هنا بالإنجليزية</label><textarea id="writingResponse" class="writing-box" placeholder="Write your answer in English…" lang="en" spellcheck="false" maxlength="10000"></textarea><div class="word-line"><span id="wordCount" aria-live="polite">0 كلمة</span><span id="wordTarget"></span></div><p class="privacy-note">تُحسب الكلمات تلقائيًا. النص يبقى في هذه الصفحة ولا يُرسل إلى الموقع؛ يمكنك نسخه قبل المغادرة.</p></div>
+<div class="panel practice-panel"><h3>راجع إجابتك وقيّمها</h3><p class="rubric-note">اقرأ ما كتبت واختر مدى تحقق كل معيار. عدد الكلمات يحسب تلقائيًا، أما جودة اللغة فتعتمد على تقييمك الذاتي أو تقييم معلّم.</p><div id="writingRubric"></div><div class="practice-footer"><button class="primary" id="scoreWriting">اعرض تقييمي الذاتي</button><button class="secondary" id="backWriting">عودة</button></div><p class="practice-error" id="writingError" aria-live="polite"></p><div class="self-result hidden" id="writingFeedback" aria-live="polite"></div></div></div>
 </section>
 </main><footer>اعرف مستواك · اختبار تعليمي مستقل مستوحى من CEFR</footer>
 <script>
@@ -95,56 +110,249 @@ const items=[
 ["C2","Reading","What is the principal irony in the passage?",["The manual was never intended to be read.","The staff refused to learn anything new.","The institution removed unnecessary rules.","A rule intended to encourage initiative made initiative less likely."],3,"The ostensible goal of initiative is contradicted by the rule's practical effect.","In the name of empowering employees, the organisation introduced a manual defining, in exhaustive detail, when independent judgement could be exercised. Staff soon learned that the safest way to demonstrate initiative was to wait for permission to do so."],
 ["C2","Reading","Which interpretation best reflects the writer's implied criticism?",["Experts should never make predictions.","Precision can conceal weaknesses in the evidence.","All numerical methods produce unreliable results.","A forecast is only useful when it is pessimistic."],1,"The writer criticises the appearance of certainty when the underlying assumptions are uncertain.","A forecast expressed to three decimal places may be accurate in its arithmetic without being reliable in its premises. Precision, in such cases, is less a guarantee of knowledge than a persuasive way of presenting its absence."]
 ].map(([level,skill,question,options,answer,explanation,passage])=>({level,skill,question,options,answer,explanation,passage}));
+// Independent, original listening tasks: two at each CEFR level.
+const listeningItems=[
+["A1","When does the library open on Saturday?",["At eight","At nine","At ten","At eleven"],2,"The speaker says 'at ten o'clock'.","The library opens at ten o'clock on Saturday. It closes at four in the afternoon."],
+["A1","What would the customer like?",["A cup of tea","A glass of milk","Some orange juice","A bottle of water"],0,"She asks for a cup of tea.","Hello. Can I have a cup of tea, please? No sugar, thank you."],
+["A2","Why can't Daniel meet his friend this evening?",["He has a work meeting.","He has missed the bus.","He must look after his sister.","He is visiting his grandparents."],2,"Daniel says his sister is ill and he must stay with her.","Hi, it's Daniel. Sorry, I can't come to the café tonight. My little sister isn't feeling well, so I'm going to stay home with her. Shall we meet tomorrow instead?"],
+["A2","Where should passengers go?",["To platform two","To platform five","To the ticket office","To the main entrance"],1,"The announcement tells passengers to go to platform five.","Attention, passengers. The train to Brighton will leave from platform five, not platform two. The departure time is eleven thirty. Thank you."],
+["B1","What did the speaker decide to do after starting the course?",["Stop learning photography.","Buy a more expensive camera.","Change to a different teacher.","Practise outside class regularly."],3,"The speaker decided to spend time taking pictures every weekend.","I signed up for a photography course because I thought a better camera would improve my pictures. But our teacher explained that light and timing mattered much more than equipment. Now I take photos every weekend, using the camera I already own."],
+["B1","What is the main reason for the change to the meeting?",["A speaker is travelling.","The original room is unavailable.","Too few people registered.","The meeting will be online."],1,"The room is being used for exams, so the meeting is moving.","Just a quick reminder about Thursday's meeting. We were supposed to meet in Room Twelve, but the university is using it for exams. We'll meet in the smaller hall next to the library instead. The time hasn't changed."],
+["B2","What does the speaker suggest about the proposed bus service?",["It should replace the entire rail network.","It is too expensive to be introduced.","It would help some people, but needs further planning.","It would be useful only at weekends."],2,"The speaker sees a benefit but calls for more information about routes and demand.","An extra evening bus service could make a real difference to shift workers. However, simply adding buses isn't enough. If their routes don't connect with where people actually live and work, we may spend a great deal of money without solving the problem. I'd like to see more detailed passenger surveys first."],
+["B2","Why did the manager change the team's working arrangements?",["The team needed both quiet work and opportunities to collaborate.","Everyone asked to work from home permanently.","The office lease was ending.","The team had completed all its projects."],0,"The manager wants a balance between concentration and collaboration.","When we first tried remote working, people found it easier to concentrate on individual tasks. But we also noticed that informal discussions were disappearing. Rather than choosing one arrangement for the whole team, we've set aside two office days for shared projects, leaving the rest of the week flexible."],
+["C1","What is the lecturer's attitude towards the research result?",["Entirely dismissive","Cautiously interested but not persuaded","Certain that it proves the theory","Concerned only about the cost"],1,"The lecturer welcomes the result but says an alternative explanation needs to be ruled out.","The initial findings are certainly intriguing, particularly given the size of the effect. But we should be wary of treating correlation as confirmation of our hypothesis. Participants who volunteered may already have differed substantially from those who didn't. Until that possibility has been addressed, I'd describe the evidence as promising rather than conclusive."],
+["C1","What does the speaker imply about the consultation?",["It offered residents complete control.","It was cancelled due to public protest.","It led to major changes in the proposal.","It may have been more symbolic than meaningful."],3,"The speaker implies that inviting comments after key decisions had been made offered little real influence.","The council has emphasised that residents were consulted throughout the process. Strictly speaking, that's true. Yet by the time the public meetings took place, the principal features of the proposal had already been agreed. The question, surely, is not whether people were invited to speak, but whether what they said stood any chance of altering the outcome."],
+["C2","What is the central distinction the speaker draws?",["Between genuine explanation and a merely persuasive account","Between scientific work and artistic work","Between criticism and complete rejection of evidence","Between technical language and ordinary conversation"],0,"The speaker distinguishes an explanation that accounts for what happened from one that merely sounds convincing.","One has to be careful not to mistake a compelling narrative for an adequate explanation. With hindsight, it is astonishingly easy to arrange a sequence of events so that each appears to follow inevitably from the last. The real explanatory challenge is to show why competing outcomes were less plausible before the event occurred. A story that succeeds only retrospectively may owe more to the ingenuity of its narrator than to the strength of its reasoning."],
+["C2","What is the speaker's implied criticism of the policy?",["It contains too few targets to be assessed fairly.","It makes organisations less willing to publish data.","It encourages optimising indicators rather than improving the underlying service.","It gives employees too much freedom to interpret results."],2,"The policy risks improving the reported indicators without improving the service itself.","The policy was conceived as a means of making performance more transparent. Its unintended consequence, however, has been to turn the measures into objectives in their own right. Once institutions are rewarded for moving a particular figure, it becomes perfectly rational to devote resources to moving that figure, even where doing so bears only a tenuous relation to the improvement it was originally meant to represent. The figures may therefore appear more reassuring precisely as their evidential value diminishes."]
+].map(([level,question,options,answer,explanation,audio])=>({level,skill:"Listening",question,options,answer,explanation,audio}));
+const originalCount=items.length;
+items.push(...listeningItems);
+const speechRates={A1:.82,A2:.89,B1:.95,B2:1,C1:1.02,C2:1.03};
+// Production tasks are guided, self-assessed performance samples, not calibrated or AI-scored tests.
+const productionTasks={
+ A1:{situation:"You meet a new classmate. Introduce yourself and talk about your daily life.",turns:["Hello! What is your name, and where are you from?","What do you do on a typical day? What do you like doing in your free time?"],seconds:30,speak:["قدمت نفسي وأجبت عن المعلومات الأساسية.","استخدمت كلمات وجملًا بسيطة مفهومة.","كان نطقي مفهومًا رغم بعض التردد.","أجبت عن السؤالين دون الاعتماد على الترجمة."],writing:"Write a short message to a new English-speaking friend. Introduce yourself, say where you live, and mention one thing you like.",min:30,max:50,write:["عرّفت بنفسي وذكرت المكان وما أحب.","كتبت جملًا بسيطة مفهومة.","استخدمت كلمات وأزمنة أساسية مناسبة.","كانت الكتابة واضحة ويمكن للقارئ فهم الرسالة."]},
+ A2:{situation:"You are planning a day out with a friend. Discuss your preferences and arrangements.",turns:["Where would you like to go this weekend, and why?","Your friend cannot meet in the morning. Suggest a different time and explain how you will get there."],seconds:45,speak:["اقترحت مكانًا ووقتًا ووسيلة انتقال مناسبة.","ربطت الجمل البسيطة باستخدام روابط أساسية.","استخدمت مفردات الحياة اليومية بوضوح.","كان كلامي مفهومًا وأجبت بتفصيل مناسب."],writing:"Write an email to a friend inviting them to spend Saturday with you. Explain where to meet, what you plan to do, and what they should bring.",min:60,max:90,write:["ذكرت الدعوة والموعد والمكان والخطة وما ينبغي إحضاره.","نظّمت الرسالة باستخدام روابط بسيطة.","استخدمت مفردات وتراكيب يومية مناسبة.","كانت الرسالة مفهومة وبأسلوب يناسب صديقًا."]},
+ B1:{situation:"You are discussing an experience of learning a new skill with a friend.",turns:["Tell me about a skill you have learned. Why did you decide to learn it, and what was difficult at first?","What advice would you give someone who wants to learn the same skill? Explain your reasons."],seconds:60,speak:["وصفت تجربةً وقدّمت نصيحة مع أسباب.","ربطت الأفكار بترتيب مفهوم.","استخدمت أزمنة ومفردات متنوعة بشكل مناسب.","تحدثت باستمرار مفهوم رغم التردد والأخطاء."],writing:"Your friend is thinking about learning English online. Write an email describing your experience of learning something online, explaining one advantage and one difficulty, and giving practical advice.",min:100,max:140,write:["أكملت عناصر المهمة وقدمت نصيحة مبررة.","ربطت الأفكار والفقرات بوضوح.","استخدمت نطاقًا مناسبًا من المفردات والقواعد.","حافظت على أسلوب الرسالة المناسب وكان المعنى مفهومًا."]},
+ B2:{situation:"You are taking part in a discussion about how companies should organise work.",turns:["What are the main advantages and disadvantages of working from home? Give examples.","A colleague says everyone should work in the office every day. How would you respond, and what compromise would you suggest?"],seconds:75,speak:["ناقشت مزايا وعيوبًا مع أمثلة وحجج.","استجبت لرأي مختلف واقترحت حلًا مبررًا.","استخدمت مفردات وتراكيب متنوعة بدقة معقولة.","كان حديثي متماسكًا وطليقًا على نحو مناسب."],writing:"Write an essay discussing whether schools should allow students to use mobile phones during lessons. Consider at least two perspectives and present a reasoned conclusion.",min:140,max:190,write:["ناقشت وجهتي نظر وقدمت استنتاجًا مبررًا.","نظمت المقال في فقرات مترابطة مع حجج وأمثلة.","استخدمت مفردات وقواعد متنوعة بدقة معقولة.","حافظت على أسلوب مناسب للمقال ومعنى واضح."]},
+ C1:{situation:"You are participating in a panel discussion about technology, education and social change.",turns:["How might increased use of artificial intelligence change the purpose of education? Develop a nuanced argument.","A panel member argues that efficiency should be the main criterion for adopting AI tools in schools. To what extent do you agree? Consider possible unintended consequences."],seconds:90,speak:["طورت حجة مفصلة وأخذت التعقيدات في الاعتبار.","تفاعلت مع الرأي الآخر بمرونة ووضوح.","استخدمت مفردات دقيقة وتراكيب معقدة مناسبة.","تحدثت بطلاقة وتنظيم مع تحكم جيد في التعبير."],writing:"Write a formal article for an education magazine evaluating the benefits and limitations of artificial intelligence in classrooms. Consider the implications for teachers and learners, and propose a balanced approach.",min:200,max:260,write:["حللت الفوائد والقيود وناقشت آثارها وقدمت اقتراحًا متوازنًا.","قدمت أفكارًا مترابطة وبنيةً واضحة وحججًا مفصلة.","استخدمت مفردات دقيقة وتراكيب معقدة بمرونة وتحكم.","حافظت على أسلوب رسمي مناسب ووضوح المعاني."]},
+ C2:{situation:"You are interviewed for a public affairs programme about the way societies assess success.",turns:["How can reliance on numerical performance indicators distort institutional priorities? Distinguish legitimate measurement from misleading incentives, and illustrate your reasoning.","Some argue that rejecting performance metrics risks replacing imperfect evidence with subjective judgement. Reconcile these concerns and address a possible objection to your position."],seconds:120,speak:["قدمت تحليلًا دقيقًا ومتوازنًا للتمييز بين مفاهيم متقاربة.","استجبت للاعتراضات وصغت موقفًا متماسكًا متعدد الجوانب.","استخدمت لغة مرنة ودقيقة للتعبير عن المعاني الضمنية والفروق الدقيقة.","حافظت على طلاقة طبيعية وتنظيم محكم وملاءمة الأسلوب للموقف."],writing:"Write a critical essay on the claim that measuring success can change what success means. Evaluate competing interpretations, consider a substantial counterargument, and develop a nuanced conclusion suitable for an educated general audience.",min:250,max:320,write:["ناقشت تفسيرات متعددة وحجة مضادة قوية وقدمت استنتاجًا دقيقًا.","طورت حجة محكمة بمستوى عالٍ من الترابط والاتساق.","استخدمت مفردات وتراكيب مرنة ودقيقة للتعبير عن الفروق الدقيقة.","حافظت على أسلوب ملائم للجمهور وتحكم لغوي قوي."]}
+};
 const descriptions={
 "Pre-A1":["أقل من A1","ابدأ بالتعبيرات اليومية والكلمات الأساسية والتراكيب البسيطة."],
 A1:["مبتدئ","تتعرف على كلمات وتراكيب بسيطة في مواقف يومية."],
 A2:["أساسي","تفهم جملًا مألوفة ومعلومات بسيطة في مواقف الحياة اليومية."],
-B1:["متوسط","تفهم الأفكار الرئيسية والنصوص الواضحة في الموضوعات المألوفة."],
-B2:["فوق المتوسط","تفهم النصوص المعقدة نسبيًا وتستخدم تراكيب ومفردات متنوعة."],
-C1:["متقدم","تفهم المعاني الضمنية وتتعامل مع لغة أكثر تعقيدًا ودقة."],
+B1:["متوسط","تفهم الأفكار الرئيسية والمعلومات الواضحة في الموضوعات المألوفة."],
+B2:["فوق المتوسط","تفهم نصوصًا وأفكارًا أكثر تعقيدًا وتتعامل مع تراكيب متنوعة."],
+C1:["متقدم","أظهرت فهمًا قويًا للمعاني الضمنية واللغة الأكثر تعقيدًا ودقة."],
 C2:["متقدم جدًا","أظهرت فهمًا قويًا للتراكيب الدقيقة والمعاني الضمنية في هذا الاختبار."]
 };
-const skillNames={Grammar:"القواعد",Vocabulary:"المفردات",Reading:"فهم المقروء"};
+const skillNames={Grammar:"القواعد",Vocabulary:"المفردات",Reading:"فهم المقروء",Listening:"الاستماع"};
 const $=id=>document.getElementById(id);
-let answers=Array(items.length).fill(null),pos=0;
-const show=(screen)=>{document.querySelectorAll('.screen').forEach(x=>x.classList.toggle('active',x.id===screen));window.scrollTo({top:0,behavior:'instant'});};
+let answers=Array(items.length).fill(null),playCounts=Array(items.length).fill(0),pos=0,listeningSkipped=false,objectiveResult=null,screen="home";
+let speechToken=0,utterance=null,listeningPlaying=false,listeningError="",speechWatchdog=null;
+const speechAvailable=()=>typeof window!=="undefined"&&"speechSynthesis" in window&&"SpeechSynthesisUtterance" in window;
+function cancelSpeech(){speechToken++;listeningPlaying=false;utterance=null;clearTimeout(speechWatchdog);speechWatchdog=null;if(speechAvailable())window.speechSynthesis.cancel();}
+function speakText(text,rate,onEnd,onError){
+ cancelSpeech();
+ if(!speechAvailable()){onError("تشغيل الصوت غير متاح في هذا المتصفح.");return false;}
+ const token=speechToken;const u=new window.SpeechSynthesisUtterance(text);utterance=u;
+ u.lang="en-GB";u.rate=rate;u.pitch=1;const voices=window.speechSynthesis.getVoices();
+ const english=voices.find(v=>v.lang.toLowerCase().startsWith("en-gb"))||voices.find(v=>v.lang.toLowerCase().startsWith("en-us"))||voices.find(v=>v.lang.toLowerCase().startsWith("en"));
+ // When only non-English voices are installed, ask the browser for English instead of reading in another language.
+ if(english)u.voice=english;
+ const fail=()=>{if(token!==speechToken)return;clearTimeout(speechWatchdog);speechWatchdog=null;utterance=null;onError("تعذّر تشغيل الصوت. جرّب اختيار متصفح يدعم الصوت الإنجليزي أو تخطَّ قسم الاستماع.");};
+ u.onstart=()=>{if(token!==speechToken)return;clearTimeout(speechWatchdog);speechWatchdog=null;};u.onend=()=>{if(token!==speechToken)return;clearTimeout(speechWatchdog);speechWatchdog=null;utterance=null;onEnd();};u.onerror=fail;
+ try{speechWatchdog=setTimeout(()=>{if(token===speechToken&&utterance===u){fail();cancelSpeech();}},8000);window.speechSynthesis.speak(u);return true;}catch(e){fail();return false;}
+}
+const show=(name)=>{cancelSpeech();screen=name;document.querySelectorAll('.screen').forEach(x=>x.classList.toggle('active',x.id===name));window.scrollTo({top:0,behavior:'instant'});};
+const activeItems=()=>listeningSkipped?items.slice(0,originalCount):items;
+function updateAudioPanel(){
+ const q=items[pos],isListening=q.skill==='Listening';
+ $('listeningAudio').classList.toggle('hidden',!isListening);
+ if(!isListening)return;
+ const count=playCounts[pos];
+ $('playAudio').disabled=listeningPlaying||count>=2||!speechAvailable();
+ $('playAudio').textContent=listeningPlaying?'جارٍ تشغيل المقطع':count>=2?'تم الاستماع مرتين':count===1?'استمع مرة أخرى':'استمع إلى المقطع';
+ $('audioStatus').textContent=listeningError||(!speechAvailable()?'الصوت غير متاح على هذا الجهاز. يمكنك تخطي القسم.':listeningPlaying?'استمع جيدًا، ثم اختر إجابتك.':'مرات التشغيل: '+count+' / 2');
+ const allow=count>0;
+ Array.from($('choices').children).forEach(b=>b.disabled=!allow);
+}
+function playListening(){
+ if(items[pos].skill!=='Listening'||listeningPlaying||playCounts[pos]>=2)return;
+ const target=pos;listeningError="";
+ const started=speakText(items[target].audio,speechRates[items[target].level],()=>{if(screen==='test'&&pos===target){playCounts[target]++;listeningPlaying=false;listeningError="";updateAudioPanel();$("answerHint").textContent=answers[target]===null?"اختر الإجابة التي تراها صحيحة.":"اضغط التالي للمتابعة."; }},msg=>{if(screen==='test'&&pos===target){listeningPlaying=false;listeningError=msg;updateAudioPanel();}});
+ listeningPlaying=started;updateAudioPanel();
+}
 function render(){
- const q=items[pos],count=answers.filter(x=>x!==null).length;
- $('progressLabel').textContent='السؤال '+(pos+1)+' من '+items.length;
- $('answeredLabel').textContent='تمت الإجابة: '+count+' / '+items.length;
- $('progressFill').style.width=(count/items.length*100)+'%';document.querySelector('.progress').setAttribute('aria-valuenow',count);
- $('category').textContent=q.skill+' • Choose the best answer';
+ const q=items[pos],list=activeItems(),count=answers.slice(0,list.length).filter(x=>x!==null).length;
+ $('progressLabel').textContent='السؤال '+(pos+1)+' من '+list.length;
+ $('answeredLabel').textContent='تمت الإجابة: '+count+' / '+list.length;
+ $('progressFill').style.width=(count/list.length*100)+'%';const prog=document.querySelector('.progress');prog.setAttribute('aria-valuemax',list.length);prog.setAttribute('aria-valuenow',count);
+ $('category').textContent=q.skill+(q.skill==='Listening'?' • Listen and choose the best answer':' • Choose the best answer');
  $('passage').classList.toggle('hidden',!q.passage);$('passage').textContent=q.passage||'';
  $('questionText').textContent=q.question;
- $('choices').replaceChildren(...q.options.map((option,i)=>{let b=document.createElement('button');b.className='choice'+(answers[pos]===i?' selected':'');b.setAttribute('aria-pressed',String(answers[pos]===i));const l=document.createElement('span');l.className='letter';l.textContent='ABCD'[i];const label=document.createElement('span');label.textContent=option;b.append(l,label);b.onclick=()=>{answers[pos]=i;render();$('choices').children[i].focus()};return b;}));
+ $('choices').replaceChildren(...q.options.map((option,i)=>{let b=document.createElement('button');b.className='choice'+(answers[pos]===i?' selected':'');b.setAttribute('aria-pressed',String(answers[pos]===i));const l=document.createElement('span');l.className='letter';l.textContent='ABCD'[i];const label=document.createElement('span');label.textContent=option;b.append(l,label);b.onclick=()=>{if(q.skill==='Listening'&&playCounts[pos]===0)return;answers[pos]=i;render();$('choices').children[i].focus()};return b;}));
  $('previous').disabled=pos===0;$('next').disabled=answers[pos]===null;
- $('next').textContent=pos===items.length-1?'عرض النتيجة':'التالي';
- $('answerHint').textContent=answers[pos]===null?'اختر الإجابة التي تراها صحيحة.':'اضغط التالي للمتابعة.';
- $('navigator').replaceChildren(...items.map((_,i)=>{let b=document.createElement('button');b.textContent=i+1;b.className='nav-dot'+(answers[i]!==null?' done':'')+(pos===i?' current':'');b.setAttribute('aria-label','السؤال '+(i+1)+(answers[i]!==null?'، مجاب':'، غير مجاب'));if(pos===i)b.setAttribute('aria-current','step');b.onclick=()=>{pos=i;render();$('questionText').focus()};return b}));
+ $('next').textContent=pos===list.length-1?'عرض النتيجة':'التالي';
+ $('answerHint').textContent=q.skill==='Listening'&&playCounts[pos]===0?'شغّل المقطع الصوتي قبل اختيار الإجابة.':answers[pos]===null?'اختر الإجابة التي تراها صحيحة.':'اضغط التالي للمتابعة.';
+ $('navigator').replaceChildren(...list.map((_,i)=>{let b=document.createElement('button');b.textContent=i+1;b.className='nav-dot'+(answers[i]!==null?' done':'')+(pos===i?' current':'');b.setAttribute('aria-label','السؤال '+(i+1)+(answers[i]!==null?'، مجاب':'، غير مجاب'));if(pos===i)b.setAttribute('aria-current','step');b.onclick=()=>goQuestion(i);return b}));
+ updateAudioPanel();
 }
-function newTest(){answers=Array(items.length).fill(null);pos=0;$('review').classList.add('hidden');$('showReview').textContent='راجع الإجابات والتفسيرات';show('test');render();$('questionText').focus();}
-function grade(chosen){
- const correct=items.map((q,i)=>q.answer===chosen[i]);
- const groups=levels.map(l=>items.reduce((n,q,i)=>n+(q.level===l&&correct[i]?1:0),0));
- let earned='Pre-A1';for(let i=0;i<levels.length;i++){if(groups[i]<4)break;earned=levels[i];}
- return {correct,groups,earned,total:correct.filter(Boolean).length};
+function goQuestion(i){cancelSpeech();listeningError="";pos=i;render();$('questionText').focus();}
+function newTest(){answers=Array(items.length).fill(null);playCounts=Array(items.length).fill(0);pos=0;listeningSkipped=false;listeningError="";objectiveResult=null;$('review').classList.add('hidden');$('showReview').textContent='راجع الإجابات والتفسيرات';show('test');render();$('questionText').focus();}
+function grade(chosen,skipListening=false){
+ const eligible=skipListening?items.slice(0,originalCount):items;
+ const correct=eligible.map((q,i)=>q.answer===chosen[i]);
+ const groups=levels.map(l=>eligible.reduce((n,q,i)=>n+(q.level===l&&correct[i]?1:0),0));
+ const listeningGroups=levels.map(l=>eligible.reduce((n,q,i)=>n+(q.level===l&&q.skill==='Listening'&&correct[i]?1:0),0));
+ let earned='Pre-A1';const maxPerLevel=skipListening?6:8;
+ for(let i=0;i<levels.length;i++){if(groups[i]<(skipListening?4:6)||(!skipListening&&listeningGroups[i]<1))break;earned=levels[i];}
+ return {correct,groups,listeningGroups,earned,total:correct.filter(Boolean).length,max:eligible.length,maxPerLevel,skipListening};
 }
-function meter(name,score,max){const wrap=document.createElement('div');wrap.className='score';const title=document.createElement('div');title.className='score-line';const a=document.createElement('span');a.textContent=name;const b=document.createElement('strong');b.dir='ltr';b.textContent=score+' / '+max;title.append(a,b);const bar=document.createElement('div');bar.className='meter';bar.setAttribute('role','meter');bar.setAttribute('aria-label',name);bar.setAttribute('aria-valuemin','0');bar.setAttribute('aria-valuemax',max);bar.setAttribute('aria-valuenow',score);const fill=document.createElement('span');fill.style.width=score/max*100+'%';bar.append(fill);wrap.append(title,bar);return wrap;}
+function meter(name,score,max){const wrap=document.createElement('div');wrap.className='score';const title=document.createElement('div');title.className='score-line';const a=document.createElement('span');a.textContent=name;const b=document.createElement('strong');b.dir='ltr';b.textContent=score+' / '+max;title.append(a,b);const bar=document.createElement('div');bar.className='meter';bar.setAttribute('role','meter');bar.setAttribute('aria-label',name);bar.setAttribute('aria-valuemin','0');bar.setAttribute('aria-valuemax',max);bar.setAttribute('aria-valuenow',score);const fill=document.createElement('span');fill.style.width=(max?score/max*100:0)+'%';bar.append(fill);wrap.append(title,bar);return wrap;}
+function skipListening(){
+ if(!confirm('هل تريد تخطي قسم الاستماع؟ ستظهر نتيجة الاختبار الكتابي فقط دون تقييم الاستماع.'))return;
+ cancelSpeech();listeningSkipped=true;for(let i=originalCount;i<items.length;i++)answers[i]=null;
+ const missing=answers.slice(0,originalCount).indexOf(null);
+ if(missing>=0){goQuestion(missing);$('answerHint').textContent='يرجى استكمال الأسئلة الكتابية أولًا.';}else result();
+}
+function finishIfReady(){
+ const missing=answers.slice(0,activeItems().length).indexOf(null);
+ if(missing>=0){goQuestion(missing);$('answerHint').textContent='يرجى الإجابة عن جميع الأسئلة أولًا.';}else result();
+}
 function result(){
- const g=grade(answers),d=descriptions[g.earned];
+ const list=activeItems(),g=grade(answers,listeningSkipped),d=descriptions[g.earned];objectiveResult=g;
  $('levelCode').textContent=g.earned==='Pre-A1'?'< A1':g.earned;$('resultTitle').textContent=d[0];$('levelDescription').textContent=d[1];
- $('overall').replaceChildren(meter('النتيجة الإجمالية',g.total,items.length));
- $('skillScores').replaceChildren(...Object.keys(skillNames).map(skill=>meter(skillNames[skill],items.reduce((n,q,i)=>n+(q.skill===skill&&g.correct[i]?1:0),0),items.filter(q=>q.skill===skill).length)));
- $('levelScores').replaceChildren(...levels.map((l,i)=>meter(l,g.groups[i],6)));
+ $('overall').replaceChildren(meter('النتيجة الموضوعية',g.total,g.max));
+ $('skillScores').replaceChildren(...Object.keys(skillNames).filter(skill=>!listeningSkipped||skill!=='Listening').map(skill=>meter(skillNames[skill],list.reduce((n,q,i)=>n+(q.skill===skill&&g.correct[i]?1:0),0),list.filter(q=>q.skill===skill).length)));
+ if(listeningSkipped){const note=document.createElement('p');note.className='smallnote';note.textContent='الاستماع: لم يتم تقييمه (تم تخطي القسم).';$('skillScores').append(note);}
+ $('levelScores').replaceChildren(...levels.map((l,i)=>meter(l,g.groups[i],g.maxPerLevel)));
  const next=g.earned==='Pre-A1'?'A1':levels[levels.indexOf(g.earned)+1];
- $('guidance').textContent=(next?'الخطوة التالية المقترحة: ركز على مهارات مستوى '+next+'، وراجع الأخطاء أدناه.':'أحسنت! ننصح بإجراء اختبار معاير يشمل المهارات الأربع لتأكيد المستوى.')+' النتيجة تقريبية؛ لا تُستخدم بدل شهادة دولية أو اختبار رسمي.';
- $('reviewItems').replaceChildren(...items.map((q,i)=>{let div=document.createElement('div');div.className='review-item';let h=document.createElement('h3');h.textContent=(i+1)+'. '+q.question;let meta=document.createElement('small');meta.textContent=q.level+' • '+q.skill;let your=document.createElement('p');your.textContent='Your answer: '+(answers[i]===null?'Not answered':q.options[answers[i]]);your.className=g.correct[i]?'correct':'wrong';let key=document.createElement('p');key.className='correct';key.textContent='Correct answer: '+q.options[q.answer];let exp=document.createElement('small');exp.textContent=q.explanation;div.append(meta,h,your,key,exp);return div;}));show('result');$('resultTitle').focus();
+ $('guidance').textContent=(next?'الخطوة التالية المقترحة: ركز على مهارات مستوى '+next+'، وراجع الأخطاء أدناه.':'أحسنت! ننصح بإجراء اختبار معاير لدى جهة متخصصة لتأكيد المستوى.')+' هذه نتيجة تقديرية للأسئلة الموضوعية'+(listeningSkipped?' دون الاستماع':' مع الاستماع')+'؛ لا تُستخدم بدل شهادة دولية. المحادثة والكتابة منفصلتان بتقييم ذاتي.';
+ $('method').textContent=listeningSkipped?'طريقة التقدير التجريبية: 4 من 6 أسئلة على الأقل في كل مستوى بالتتابع، دون الاستماع.':'طريقة التقدير التجريبية: 6 من 8 أسئلة على الأقل في كل مستوى بالتتابع، بينها إجابة استماع صحيحة واحدة على الأقل. لا تدخل درجات المحادثة والكتابة الذاتية في هذه النتيجة.';
+ $('reviewItems').replaceChildren(...list.map((q,i)=>{let div=document.createElement('div');div.className='review-item';let h=document.createElement('h3');h.textContent=(i+1)+'. '+q.question;let meta=document.createElement('small');meta.textContent=q.level+' • '+q.skill;let your=document.createElement('p');your.textContent='Your answer: '+q.options[answers[i]];your.className=g.correct[i]?'correct':'wrong';let key=document.createElement('p');key.className='correct';key.textContent='Correct answer: '+q.options[q.answer];let exp=document.createElement('small');exp.textContent=q.explanation;div.append(meta,h);if(q.audio||q.passage){let source=document.createElement('p');source.className='passage';source.textContent=(q.audio?'Audio transcript: ':'')+(q.audio||q.passage);div.append(source);}div.append(your,key,exp);return div;}));refreshProductionSummary();show('result');$('resultTitle').focus();
 }
-$('start').onclick=newTest;$('previous').onclick=()=>{if(pos>0){pos--;render();$('questionText').focus()}};
-$('next').onclick=()=>{if(answers[pos]===null)return;if(pos===items.length-1){const missing=answers.indexOf(null);if(missing!==-1){pos=missing;render();$('answerHint').textContent='يرجى الإجابة عن جميع الأسئلة أولًا.';$('questionText').focus()}else result()}else{pos++;render();$('questionText').focus()}};
-$('exit').onclick=()=>{if(confirm('هل تريد إنهاء المحاولة الحالية؟ ستُحذف إجاباتك.'))show('home')};
+// Guided speaking and writing
+const sessions={speaking:{level:null,ratings:[null,null,null,null],clips:[null,null]},writing:{level:null,ratings:[null,null,null,null],text:""}};
+const skillRecords={speaking:null,writing:null};
+let returnScreen="home",recCtx=null,recordRequest=0,pendingTurn=null;
+const ratingLabels=["لم أتمكن","جزئيًا","بشكل مستقل"];
+const wordCount=text=>(text.match(/[A-Za-z]+(?:['’\-][A-Za-z]+)*/g)||[]).length;
+function recommendedLevel(){return objectiveResult&&objectiveResult.earned!=='Pre-A1'?objectiveResult.earned:objectiveResult?'A1':'B1';}
+function resetSession(kind,level){
+ const s=sessions[kind];if(kind==="speaking"){s.clips.forEach(c=>{if(c)URL.revokeObjectURL(c.url)});s.clips=[null,null];}else s.text="";
+ s.level=level;s.ratings=[null,null,null,null];skillRecords[kind]=null;
+}
+function clearFeedback(kind){skillRecords[kind]=null;$(kind+'Feedback').classList.add('hidden');$(kind+'Error').textContent='';}
+function renderRubric(kind,criteria){
+ const s=sessions[kind];$(kind+'Rubric').replaceChildren(...criteria.map((criterion,i)=>{
+  const fs=document.createElement('fieldset');fs.className='rubric-row';const legend=document.createElement('legend');legend.textContent=criterion;const choices=document.createElement('div');choices.className='rubric-options';
+  ratingLabels.forEach((name,n)=>{const label=document.createElement('label');label.className='rubric-choice';const input=document.createElement('input');input.type='radio';input.name=kind+'-criterion-'+i;input.value=n;input.checked=s.ratings[i]===n;input.onchange=()=>{s.ratings[i]=n;clearFeedback(kind);};const t=document.createElement('span');t.textContent=name;label.append(input,t);choices.append(label);});fs.append(legend,choices);return fs;
+ }));
+}
+function updateLevelOptions(kind){
+ const select=$(kind+'Level');select.replaceChildren(...levels.map(l=>{let o=document.createElement('option');o.value=l;o.textContent=l;return o;}));select.value=sessions[kind].level;
+ select.onchange=()=>{const s=sessions[kind],level=select.value;if(level===s.level)return;if(kind==='speaking'&&(recCtx||pendingTurn!==null)){select.value=s.level;$(kind+'Error').textContent='أوقف التسجيل أولًا قبل تغيير المستوى.';return;}if((s.ratings.some(v=>v!==null)||(kind==='speaking'?s.clips.some(Boolean):s.text.trim()))&&!confirm('تغيير المستوى سيحذف إجابة المهمة الحالية وتقييمها. متابعة؟')){select.value=s.level;return;}cancelSpeech();resetSession(kind,level);renderPractice(kind);};
+}
+function openSkill(kind,from){
+ returnScreen=from;const s=sessions[kind];if(!s.level)resetSession(kind,recommendedLevel());
+ renderPractice(kind);show(kind);$(kind+'Title').focus();
+}
+function wordUpdate(){const s=sessions.writing,t=productionTasks[s.level],count=wordCount(s.text);$('wordCount').textContent=count+' كلمة إنجليزية';$('wordTarget').textContent='المقترح: '+t.min+' إلى '+t.max+' كلمة';}
+function renderPractice(kind){
+ const s=sessions[kind],t=productionTasks[s.level];updateLevelOptions(kind);$(kind+'Error').textContent='';
+ if(kind==='writing'){
+  $('writingPrompt').textContent=t.writing;$('writingResponse').value=s.text;wordUpdate();renderRubric('writing',t.write);
+ }else{
+  $('speakingSituation').textContent=t.situation;renderSpeakingTurns();renderRubric('speaking',t.speak);
+ }
+ if(skillRecords[kind])displaySelfResult(kind,skillRecords[kind]);else $(kind+'Feedback').classList.add('hidden');
+}
+function renderSpeakingTurns(){
+ const s=sessions.speaking,t=productionTasks[s.level];
+ $('speakingTurns').replaceChildren(...t.turns.map((prompt,i)=>{
+  const div=document.createElement('div');div.className='turn-card';
+  const label=document.createElement('p');label.className='turn-label';label.textContent='السؤال '+(i+1)+' من '+t.turns.length+' · حوالي '+t.seconds+' ثانية للإجابة';
+  const heading=document.createElement('h4');heading.lang='en';heading.textContent=prompt;
+  const actions=document.createElement('div');actions.className='turn-actions';
+  const play=document.createElement('button');play.className='secondary';play.textContent='استمع للسؤال';play.id='promptPlay'+i;play.disabled=!speechAvailable();play.onclick=()=>{if(recCtx||pendingTurn!==null){setTurnStatus(i,'أوقف التسجيل قبل تشغيل السؤال.');return;}setTurnStatus(i,'جارٍ تشغيل السؤال…');speakText(prompt,speechRates[s.level],()=>setTurnStatus(i,'يمكنك الآن تسجيل إجابتك.'),m=>setTurnStatus(i,m));};
+  const rec=document.createElement('button');rec.className='secondary record';rec.id='rec'+i;rec.textContent='ابدأ التسجيل';rec.onclick=()=>{if(recCtx&&recCtx.turn===i)stopRecording();else beginRecording(i);};
+  const status=document.createElement('p');status.id='turnStatus'+i;status.className='turn-status';status.setAttribute('aria-live','polite');
+  const audio=document.createElement('audio');audio.controls=true;audio.preload='metadata';audio.id='playback'+i;audio.className='turn-audio hidden';
+  const download=document.createElement('a');download.id='download'+i;download.className='hidden';download.textContent='حفظ التسجيل على جهازك';download.style.display='block';download.style.marginTop='6px';download.style.color='var(--teal)';
+  actions.append(play,rec);div.append(label,heading,actions,status,audio,download);return div;
+ }));refreshRecorderUI();
+}
+function setTurnStatus(i,msg){const el=$('turnStatus'+i);if(el)el.textContent=msg;}
+function formatTime(ms){const sec=Math.floor(ms/1000);return Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0');}
+function refreshRecorderUI(){
+ const s=sessions.speaking;for(let i=0;i<2;i++){
+  const b=$('rec'+i),play=$('promptPlay'+i),audio=$('playback'+i),a=$('download'+i);if(!b)continue;
+  const own=recCtx&&recCtx.turn===i;const waiting=pendingTurn===i;const another=(recCtx&&!own)||(pendingTurn!==null&&!waiting);
+  b.disabled=Boolean(waiting||another||(own&&recCtx.stopping));b.classList.toggle('recording',Boolean(own));
+  b.textContent=own?(recCtx.stopping?'جارٍ حفظ التسجيل…':'إيقاف التسجيل'):waiting?'انتظار إذن الميكروفون…':s.clips[i]?'أعد التسجيل':'ابدأ التسجيل';
+  play.disabled=!speechAvailable()||Boolean(recCtx||pendingTurn!==null);
+  const clip=s.clips[i];audio.classList.toggle('hidden',!clip);a.classList.toggle('hidden',!clip);
+  if(clip){if(audio.src!==clip.url)audio.src=clip.url;a.href=clip.url;a.download='speaking-'+s.level+'-'+(i+1)+'.'+clip.ext;}else{audio.removeAttribute('src');a.removeAttribute('href');}
+ }
+}
+function stopTracks(stream){if(stream)stream.getTracks().forEach(track=>track.stop());}
+async function beginRecording(i){
+ if(recCtx||pendingTurn!==null)return;
+ if(sessions.speaking.clips[i]&&!confirm('هل تريد استبدال التسجيل السابق لهذا السؤال؟'))return;
+ if(typeof navigator==='undefined'||!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia||typeof MediaRecorder==='undefined'){setTurnStatus(i,'التسجيل غير مدعوم في هذا المتصفح. أجب بصوت عالٍ أو جرّب Chrome / Safari حديثًا.');return;}
+ cancelSpeech();pendingTurn=i;const token=++recordRequest;refreshRecorderUI();setTurnStatus(i,'اسمح للمتصفح باستخدام الميكروفون.');
+ let stream;
+ try{
+  stream=await navigator.mediaDevices.getUserMedia({audio:true});
+  if(token!==recordRequest||screen!=='speaking'){stopTracks(stream);return;}
+  const recorder=new MediaRecorder(stream),ctx={turn:i,stream,recorder,chunks:[],start:0,interval:null,stopping:false,sessionLevel:sessions.speaking.level,discard:false};
+  pendingTurn=null;recCtx=ctx;
+  recorder.ondataavailable=e=>{if(e.data&&e.data.size)ctx.chunks.push(e.data);};
+  recorder.onerror=()=>{ctx.discard=true;clearInterval(ctx.interval);stopTracks(stream);if(recCtx===ctx)recCtx=null;setTurnStatus(i,'حدث خطأ أثناء التسجيل. يمكنك المحاولة مرة أخرى.');refreshRecorderUI();};
+  recorder.onstop=()=>{
+   clearInterval(ctx.interval);stopTracks(stream);if(recCtx===ctx)recCtx=null;
+   if(!ctx.discard&&ctx.chunks.length&&sessions.speaking.level===ctx.sessionLevel){const type=recorder.mimeType||ctx.chunks[0].type||'audio/webm';const blob=new Blob(ctx.chunks,{type});const s=sessions.speaking;if(s.clips[i])URL.revokeObjectURL(s.clips[i].url);s.clips[i]={url:URL.createObjectURL(blob),length:Math.max(0,Date.now()-ctx.start),ext:type.includes('mp4')?'m4a':type.includes('ogg')?'ogg':'webm'};clearFeedback('speaking');setTurnStatus(i,'تم التسجيل. استمع إلى إجابتك أو احفظها.');}else if(!ctx.discard)setTurnStatus(i,'لم يُحفظ صوت. جرّب التسجيل مرة أخرى.');
+   refreshRecorderUI();
+  };
+  ctx.start=Date.now();recorder.start();setTurnStatus(i,'جارٍ التسجيل · 0:00');
+  ctx.interval=setInterval(()=>{if(recCtx!==ctx)return;setTurnStatus(i,'جارٍ التسجيل · '+formatTime(Date.now()-ctx.start));if(Date.now()-ctx.start>=180000)stopRecording();},250);refreshRecorderUI();
+ }catch(e){stopTracks(stream);if(token===recordRequest){pendingTurn=null;recCtx=null;setTurnStatus(i,'تعذّر الوصول إلى الميكروفون. تحقق من الإذن، أو أجب بصوت عالٍ دون تسجيل.');refreshRecorderUI();}}
+}
+function stopRecording(){if(!recCtx)return;const ctx=recCtx;if(ctx.stopping)return;ctx.stopping=true;clearInterval(ctx.interval);if(ctx.recorder.state!=='inactive'){try{ctx.recorder.stop()}catch(e){stopTracks(ctx.stream);recCtx=null;setTurnStatus(ctx.turn,'تعذر حفظ التسجيل. حاول مرة أخرى.');}}else {stopTracks(ctx.stream);recCtx=null;}refreshRecorderUI();}
+function leaveSkill(kind){
+ if(kind==='speaking'){if(recCtx)stopRecording();if(pendingTurn!==null){recordRequest++;pendingTurn=null;refreshRecorderUI();}}
+ cancelSpeech();if(returnScreen==='result'&&objectiveResult)result();else show('home');
+}
+function displaySelfResult(kind,record){
+ const box=$(kind+'Feedback');box.classList.remove('hidden');box.replaceChildren();
+ const headline=document.createElement('strong');headline.textContent='تقييمك الذاتي: '+record.score+' / 8 · مهمة '+record.level;
+ const para=document.createElement('p');para.textContent=(record.score>=7?'ترى أنك حققت معظم معايير المهمة باستقلالية.':record.score>=4?'ترى أنك حققت بعض المعايير؛ تمكّن أكثر من المهارات التي قيّمتها جزئيًا.':'ابدأ بتدريب أكثر على المعايير الأساسية ثم أعد المحاولة.')+' هذه الدرجة ذاتية ولا تثبت مستوى CEFR.';
+ box.append(headline,para);
+ if(kind==='writing'){const count=document.createElement('p');count.style.marginTop='6px';const task=productionTasks[record.level];count.textContent='عدد الكلمات الإنجليزية: '+record.words+'؛ '+(record.words<task.min?'إجابتك أقصر من المدى المقترح.':record.words>task.max?'إجابتك أطول من المدى المقترح.':'تقع ضمن مدى الكلمات المقترح.');box.append(count);}
+}
+function scoreSkill(kind){
+ const s=sessions[kind];if(kind==='speaking'&&(recCtx||pendingTurn!==null)){$(kind+'Error').textContent='أوقف التسجيل أولًا.';return;}
+ if(kind==='writing'&&wordCount(s.text)===0){$(kind+'Error').textContent='اكتب إجابتك بالإنجليزية أولًا.';$('writingResponse').focus();return;}
+ if(s.ratings.some(v=>v===null)){$(kind+'Error').textContent='اختر تقييمًا لكل المعايير الأربعة.';return;}
+ $(kind+'Error').textContent='';const record={level:s.level,score:s.ratings.reduce((a,b)=>a+b,0),words:kind==='writing'?wordCount(s.text):null};skillRecords[kind]=record;displaySelfResult(kind,record);
+}
+function refreshProductionSummary(){
+ ['speaking','writing'].forEach(kind=>{const r=skillRecords[kind],el=$(kind+'Summary');el.textContent=r?'تقييم ذاتي '+r.score+' / 8 لمهمة '+r.level+(kind==='writing'?' · '+r.words+' كلمة':''):'لم تُستكمل المهمة بعد.';$(kind+'Result').textContent=r?'راجع مهمة '+(kind==='speaking'?'المحادثة':'الكتابة'):'ابدأ مهمة '+(kind==='speaking'?'المحادثة':'الكتابة');});
+}
+$('start').onclick=newTest;$('previous').onclick=()=>{if(pos>0)goQuestion(pos-1);};
+$('next').onclick=()=>{if(answers[pos]===null)return;if(pos===activeItems().length-1)finishIfReady();else goQuestion(pos+1);};
+$('playAudio').onclick=playListening;$('skipListening').onclick=skipListening;
+$('exit').onclick=()=>{if(confirm('هل تريد إنهاء المحاولة الحالية؟ ستُحذف إجابات الأسئلة الموضوعية.')){objectiveResult=null;show('home');}};
 $('restart').onclick=()=>show('home');$('print').onclick=()=>window.print();
-$('showReview').onclick=()=>{const hidden=$('review').classList.toggle('hidden');$('showReview').textContent=hidden?'راجع الإجابات والتفسيرات':'إخفاء مراجعة الإجابات';if(!hidden)$('review').scrollIntoView({behavior:'smooth',block:'start'})};
+$('showReview').onclick=()=>{const hidden=$('review').classList.toggle('hidden');$('showReview').textContent=hidden?'راجع الإجابات والتفسيرات':'إخفاء مراجعة الإجابات';if(!hidden)$('review').scrollIntoView({behavior:'smooth',block:'start'});};
+$('homeSpeaking').onclick=()=>openSkill('speaking','home');$('homeWriting').onclick=()=>openSkill('writing','home');
+$('speakingResult').onclick=()=>openSkill('speaking','result');$('writingResult').onclick=()=>openSkill('writing','result');
+$('backSpeaking').onclick=()=>leaveSkill('speaking');$('backWriting').onclick=()=>leaveSkill('writing');
+$('scoreSpeaking').onclick=()=>scoreSkill('speaking');$('scoreWriting').onclick=()=>scoreSkill('writing');
+$('writingResponse').addEventListener('input',()=>{sessions.writing.text=$('writingResponse').value;wordUpdate();clearFeedback('writing');});
+window.addEventListener('pagehide',()=>{cancelSpeech();recordRequest++;if(recCtx){recCtx.discard=true;stopTracks(recCtx.stream);stopRecording();}sessions.speaking.clips.forEach(c=>{if(c)URL.revokeObjectURL(c.url);});});
 </script>
 </body>
 </html>
+
