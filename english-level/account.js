@@ -42,7 +42,7 @@ function renderRows(){
 const model=makeModel(app),originals=app.bank.map(q=>({...q}));
 const status=(msg,retry=false)=>{el('saved').textContent=msg;el('saved').hidden=!msg;el('retrySave').hidden=!retry;};
 async function connect(){
- const cdn='https://www.gstatic.com/firebasejs/13.5.1/';
+ const cdn='./vendor/';
  const [I,A,F]=await Promise.all(['app','auth','firestore'].map(x=>import(cdn+'firebase-'+x+'.js')));
  const firebase=I.initializeApp(config),auth=A.getAuth(firebase),db=F.getFirestore(firebase);
  // Session-only Google persistence. Firestore uses the default in-memory cache, with server reads for private results.
@@ -148,4 +148,4 @@ async function connect(){
  el('publishEdit').onclick=()=>edit(false);el('restoreQuestion').onclick=()=>edit(true);
  nav();
 }
-if(config&&googleEnabled)connect().catch(error=>{console.warn('Placement account initialization:',error?.code||error?.message||'unknown error');notice('خدمة الحسابات غير متاحة الآن. يمكنك متابعة الاختبار كضيف.');el('guestSignIn').disabled=true;});
+if(config&&googleEnabled)connect().catch(error=>{console.warn('Placement account initialization:',error?.code||error?.message||'unknown error');notice('خدمة الحسابات غير متاحة الآن. يمكنك متابعة الاختبار كضيف.');el('notice').title=String(error?.code||error?.message||'unknown').slice(0,200);el('guestSignIn').disabled=true;});

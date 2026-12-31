@@ -1,0 +1,2 @@
+# Firebase Web SDK 13.5.1
+Official Firebase Web SDK modules from https://www.gstatic.com/firebasejs/13.5.1/ (Apache-licensed upstream source). Auth and Firestore module import specifiers were redirected to the adjacent firebase-app.js so all modules share one instance and avoid failures loading the external CDN. Original license notices retained. No Firebase administration credentials are included.
