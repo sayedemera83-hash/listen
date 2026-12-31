@@ -1,9 +1,13 @@
-// Public Firebase Web configuration. Access to student records is enforced by Firestore.
+// Supply the SEPARATE test project Web configuration before deploying a preview.
+// Production remains intentionally disabled until explicit approval and App Check setup.
 export default {
- apiKey:"AIzaSyB4UFMWqA70zbWoh4EBS7Bv2c851aqlwwg",
- authDomain:"english-level-test-6851e.firebaseapp.com",
- projectId:"english-level-test-6851e",
- messagingSenderId:"687994866741",
- appId:"1:687994866741:web:5678b0a5ff5de18a44b57c"
+ apiKey:"REPLACE_WITH_TEST_PROJECT_WEB_API_KEY",
+ authDomain:"REPLACE_WITH_TEST_PROJECT.firebaseapp.com",
+ projectId:"REPLACE_WITH_TEST_PROJECT",
+ messagingSenderId:"REPLACE",
+ appId:"REPLACE"
 };
-export const googleEnabled=true;
+export const region='us-central1';
+export const appCheckSiteKey='';
+export const deploymentReady=false;
+export const useEmulators=true;
