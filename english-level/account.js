@@ -46,13 +46,13 @@ async function connect(){
  const [I,A,F]=await Promise.all(['app','auth','firestore'].map(x=>import(cdn+'firebase-'+x+'.js')));
  const firebase=I.initializeApp(config),auth=A.getAuth(firebase),db=F.getFirestore(firebase);
  // Session-only Google persistence. Firestore uses the default in-memory cache, with server reads for private results.
- await A.setPersistence(auth,A.browserSessionPersistence);
+ try{await A.setPersistence(auth,A.browserSessionPersistence);}catch(e){if(A.inMemoryPersistence)await A.setPersistence(auth,A.inMemoryPersistence);else throw e;}
  const attempts=F.collection(db,'placementAttempts'),owner=F.doc(db,'placementConfig','owner'),wording=F.doc(db,'placementConfig','wording');
  function applyEdits(edits){app.bank.forEach((q,i)=>{const change=edits?.[q.id];for(const key of ['question','explanation'])q[key]=typeof change?.[key]==='string'&&change[key].trim()?change[key]:originals[i][key];});}
  F.getDocFromServer(wording).then(d=>applyEdits(d.data()||{})).catch(()=>{});
- let initialized=false;
+ let initialized=false,reservation=null;
  A.onAuthStateChanged(auth,async account=>{
-  const old=user?.uid,ticket=++session;authReady=false;admin=false;user=null;all=false;attempt=null;clean();
+  const old=user?.uid,ticket=++session;authReady=false;admin=false;user=null;all=false;attempt=null;reservation=null;clean();
   if(initialized&&old&&old!==account?.uid)clearPrivate();initialized=true;
   if(app.current()==='records')app.show('home');nav();
   if(!account){authReady=true;return;}
@@ -65,7 +65,6 @@ async function connect(){
    if(ticket===session)nav();
   }catch(e){if(ticket===session){notice('تعذّر التحقق من الحساب. سجّل الدخول مجددًا.');await A.signOut(auth);}}
  });
- await auth.authStateReady();
  el('enter').onclick=()=>el('privacy').showModal();el('guestSignIn').onclick=()=>el('privacy').showModal();el('cancelLogin').onclick=()=>el('privacy').close();
  el('consent').onclick=async()=>{el('privacy').close();const provider=new A.GoogleAuthProvider();provider.setCustomParameters({prompt:'select_account'});try{await A.signInWithPopup(auth,provider);}catch(e){notice('لم يكتمل تسجيل الدخول. اسمح بفتح نافذة Google أو تابع كضيف.');}};
  el('leave').onclick=async()=>{
@@ -92,18 +91,26 @@ async function connect(){
  el('retrySave').onclick=save;
  window.placementAccount={
   async reserve(){
-   if(!authReady)throw Error('Authentication pending');
-   if(!user)return app.localDraw();
+   reservation=null;
+   // An unavailable auth/Firestore service must never block the browser's educational test.
+   if(!authReady||!user)return app.localDraw();
    const uid=user.uid,ticket=session,ref=F.doc(db,'placementHistory',uid);
-   const ids=await F.runTransaction(db,async tx=>{
-    const snap=await tx.get(ref),previous=snap.data()?.ids;
-    const draw=window.placementPolicy.select(app.bank,app.levels,app.skills,Array.isArray(previous)?previous:[]);
-    tx.set(ref,{ids:draw.history,updatedAt:F.serverTimestamp()});return draw.ids;
-   });
-   if(ticket!==session||user?.uid!==uid)throw Error('Account changed');return ids;
+   try{
+    const ids=await F.runTransaction(db,async tx=>{
+     const snap=await tx.get(ref),previous=snap.data()?.ids;
+     const draw=window.placementPolicy.select(app.bank,app.levels,app.skills,Array.isArray(previous)?previous:[]);
+     tx.set(ref,{ids:draw.history,updatedAt:F.serverTimestamp()});return draw.ids;
+    });
+    if(ticket!==session||user?.uid!==uid)throw Error('Account changed');
+    reservation={uid,session:ticket};return ids;
+   }catch(e){
+    if(ticket!==session||user?.uid!==uid)throw e;
+    if(!confirm('تعذّر الاتصال بسجل الأسئلة. هل تريد متابعة اختبار محلي دون حفظ سحابي أو ضمان عدم التكرار بين الأجهزة؟'))throw e;
+    return app.localDraw();
+   }
   },
-  begin(){attempt=user?{session,doc:F.doc(attempts),busy:false,done:false}:null;status('');notice('');},
-  finish(){if(attempt)save();else status('محاولة ضيف لم تُحفظ على السحابة. سجّل الدخول قبل بدء المحاولة القادمة لحفظها.');nav();},
+  begin(){attempt=reservation&&user?.uid===reservation.uid&&session===reservation.session?{session,doc:F.doc(attempts),busy:false,done:false}:null;status('');notice('');},
+  finish(){if(attempt)save();else status(user?'محاولة محلية غير محفوظة على السحابة. تحقق من الاتصال قبل المحاولة التالية.':'محاولة ضيف لم تُحفظ على السحابة. سجّل الدخول قبل بدء المحاولة القادمة لحفظها.');nav();},
   screen(){nav();if(app.current()!=='records')clean();}
  };
  async function loadPage(){
@@ -141,4 +148,4 @@ async function connect(){
  el('publishEdit').onclick=()=>edit(false);el('restoreQuestion').onclick=()=>edit(true);
  nav();
 }
-if(config&&googleEnabled)connect().catch(()=>{notice('خدمة الحسابات غير متاحة الآن. يمكنك متابعة الاختبار كضيف.');el('guestSignIn').disabled=true;});
+if(config&&googleEnabled)connect().catch(error=>{console.warn('Placement account initialization:',error?.code||error?.message||'unknown error');notice('خدمة الحسابات غير متاحة الآن. يمكنك متابعة الاختبار كضيف.');el('guestSignIn').disabled=true;});
