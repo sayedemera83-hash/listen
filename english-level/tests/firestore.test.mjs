@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';import fs from 'node:fs';
 import {initializeTestEnvironment,assertFails,assertSucceeds} from '@firebase/rules-unit-testing';
 import {doc,collection,getDoc,getDocs,query,where,limit,setDoc,updateDoc,deleteDoc,serverTimestamp} from 'firebase/firestore';
-import {makeModel} from '../model.mjs';import '../selection.js';
-const source=fs.readFileSync('bank.js','utf8'),bank=JSON.parse(source.match(/const QUESTION_BANK=(.*);/)[1]),legacyBank=JSON.parse(source.match(/const LEGACY_BANK=(.*);/)[1]);
+import {makeModel} from '../model-v2.mjs';import '../selection-v2.js';
+const source=fs.readFileSync('bank-300-v2.js','utf8'),bank=JSON.parse(source.match(/const QUESTION_BANK=(.*);/)[1]),legacyBank=JSON.parse(source.match(/const LEGACY_BANK=(.*);/)[1]);
 const levels=['A1','A2','B1','B2','B2+'],skills=['Grammar','Vocabulary','Reading','Listening'];
 const model=makeModel({bank,legacyBank,levels,skills});
 const form=levels.flatMap(l=>skills.flatMap(s=>bank.filter(q=>q.level===l&&q.skill===s).slice(0,2)));

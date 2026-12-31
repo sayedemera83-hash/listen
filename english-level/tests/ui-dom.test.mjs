@@ -1,7 +1,7 @@
 import fs from 'node:fs';import assert from 'node:assert/strict';import {JSDOM} from 'jsdom';import {renderProfile} from '../profile.mjs';
 const root=new URL('../',import.meta.url);
 let html=fs.readFileSync(new URL('index.html',root),'utf8');
-for(const file of ['bank.js','scoring.js','selection.js'])html=html.replace('<script src="./'+file+'"></script>',()=>'<script>'+fs.readFileSync(new URL(file,root),'utf8')+'</script>');
+for(const file of ['bank-300-v2.js','scoring-v2.js','selection-v2.js'])html=html.replace('<script src="./'+file+'"></script>',()=>'<script>'+fs.readFileSync(new URL(file,root),'utf8')+'</script>');
 const errors=[];let failAudio=true;
 const d=new JSDOM(html,{runScripts:'dangerously',url:'http://localhost/',beforeParse(w){w.scrollTo=()=>{};w.confirm=()=>true;w.alert=x=>errors.push(x);w.Audio=class{play(){setTimeout(()=>{if(failAudio){this.onerror?.();}else{this.onplaying?.();setTimeout(()=>this.onended?.(),1);}},1);return Promise.resolve();}pause(){}};}});
 const w=d.window,doc=w.document,el=id=>doc.getElementById(id),tick=()=>new Promise(r=>setTimeout(r,20));global.document=doc;

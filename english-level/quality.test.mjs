@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
-import {makeModel} from './model.mjs';
-const ctx=vm.createContext({});vm.runInContext(fs.readFileSync(new URL('./bank.js',import.meta.url),'utf8')+'\nglobalThis.data={bank:QUESTION_BANK,legacyBank:LEGACY_BANK,tasks:productionVariants}',ctx);
-vm.runInContext(fs.readFileSync(new URL('./scoring.js',import.meta.url),'utf8'),ctx);
-vm.runInContext(fs.readFileSync(new URL('./selection.js',import.meta.url),'utf8'),ctx);
+import {makeModel} from './model-v2.mjs';
+const ctx=vm.createContext({});vm.runInContext(fs.readFileSync(new URL('./bank-300-v2.js',import.meta.url),'utf8')+'\nglobalThis.data={bank:QUESTION_BANK,legacyBank:LEGACY_BANK,tasks:productionVariants}',ctx);
+vm.runInContext(fs.readFileSync(new URL('./scoring-v2.js',import.meta.url),'utf8'),ctx);
+vm.runInContext(fs.readFileSync(new URL('./selection-v2.js',import.meta.url),'utf8'),ctx);
 const {bank,legacyBank,tasks}=ctx.data,levels=['A1','A2','B1','B2','B2+'],skills=['Grammar','Vocabulary','Reading','Listening'];
 assert.equal(bank.length,300);assert.equal(new Set(bank.map(q=>q.id)).size,300);
 assert.equal(new Set(bank.map(q=>q.question+(q.passage||q.audio||''))).size,300);

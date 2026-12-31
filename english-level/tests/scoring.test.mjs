@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';import vm from 'node:vm';
-import '../scoring.js';import {makeModel} from '../model.mjs';
+import '../scoring-v2.js';import {makeModel} from '../model-v2.mjs';
 const html=fs.readFileSync(new URL('../index.html',import.meta.url),'utf8');
-const data=fs.readFileSync(new URL('../bank.js',import.meta.url),'utf8');const bank=JSON.parse(data.match(/const QUESTION_BANK=(.*);/)[1]),legacyBank=JSON.parse(data.match(/const LEGACY_BANK=(.*);/)[1]);
+const data=fs.readFileSync(new URL('../bank-300-v2.js',import.meta.url),'utf8');const bank=JSON.parse(data.match(/const QUESTION_BANK=(.*);/)[1]),legacyBank=JSON.parse(data.match(/const LEGACY_BANK=(.*);/)[1]);
 const levels=['A1','A2','B1','B2','B2+'],skills=['Grammar','Vocabulary','Reading','Listening'];
 const model=makeModel({bank,legacyBank,levels,skills});
 const cases=[[[8,8,8,8,8],'B2+',false],[[5,8,8,8,8],'B2+',true],[[8,5,4,3,2],'A1',false],[[5,5,5,5,5],'Pre-A1',false],[[5,8,5,8,8],'A2',true],[[8,2,8,8,8],'A1',true]];
