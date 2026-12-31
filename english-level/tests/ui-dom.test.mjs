@@ -1,0 +1,22 @@
+import fs from 'node:fs';import assert from 'node:assert/strict';import {JSDOM} from 'jsdom';import {renderProfile} from '../profile.mjs';
+const root=new URL('../',import.meta.url);
+let html=fs.readFileSync(new URL('index.html',root),'utf8');
+for(const file of ['bank.js','scoring.js','selection.js'])html=html.replace('<script src="./'+file+'"></script>',()=>'<script>'+fs.readFileSync(new URL(file,root),'utf8')+'</script>');
+const errors=[];let failAudio=true;
+const d=new JSDOM(html,{runScripts:'dangerously',url:'http://localhost/',beforeParse(w){w.scrollTo=()=>{};w.confirm=()=>true;w.alert=x=>errors.push(x);w.Audio=class{play(){setTimeout(()=>{if(failAudio){this.onerror?.();}else{this.onplaying?.();setTimeout(()=>this.onended?.(),1);}},1);return Promise.resolve();}pause(){}};}});
+const w=d.window,doc=w.document,el=id=>doc.getElementById(id),tick=()=>new Promise(r=>setTimeout(r,20));global.document=doc;
+const bank=w.testBridge.bank,levels=w.testBridge.levels,skills=w.testBridge.skills;
+const form=levels.flatMap(l=>skills.flatMap(s=>bank.filter(q=>q.level===l&&q.skill===s).slice(0,2)));
+let saved=0;w.placementAccount={reserve:async()=>form.map(q=>q.id),begin:()=>{},finish:()=>{saved++;},screen:()=>{}};
+const clickAnswer=()=>{const question=el('questionText').textContent,q=bank.find(q=>q.question===question&&q.options.every(x=>Array.from(el('choices').children).some(b=>b.lastChild.textContent===x)));assert.ok(q,question);const button=Array.from(el('choices').children).find(b=>b.lastChild.textContent===q.options[q.answer]);assert.ok(button);button.click();el('next').click();};
+el('start').click();await tick();assert.equal(w.testBridge.current(),'test');
+for(let i=0;i<30;i++)clickAnswer();
+assert.equal(el('playAudio').disabled,false);el('playAudio').click();await tick();assert.match(el('audioStatus').textContent,/تعذّر/);assert.ok(Array.from(el('choices').children).every(b=>b.disabled));failAudio=false;
+for(let i=0;i<10;i++){el('playAudio').click();await tick();assert.equal(el('choices').children[0].disabled,false);clickAnswer();}
+assert.equal(w.testBridge.current(),'result');assert.equal(el('levelCode').textContent,'B2+');assert.equal(el('listeningWarning').hidden,true);assert.match(el('overall').textContent,/40 \/ 40/);assert.equal(saved,1);console.log('PASS full 40-question DOM flow, playback error not counted, correct result');
+w.testBridge.clear();el('start').click();await tick();for(let i=0;i<30;i++)clickAnswer();el('skipListening').click();await tick();assert.equal(w.testBridge.current(),'result');assert.equal(el('levelCode').textContent,'B2+');assert.match(el('listeningWarning').textContent,/الاستماع لم يُقيَّم/);assert.match(el('overall').textContent,/30 \/ 30/);assert.equal(saved,2);
+console.log('PASS 30-question skip listening flow, warning and score');
+renderProfile(el('profileContent'),{user:{name:'Example Student',email:'student@example.test'},rows:[{at:Date.now(),level:'B2+',total:30,max:30,percent:100,sub:[10,5,7,'—']}],lang:'en'});assert.match(el('profileContent').textContent,/Strength/);assert.match(el('profileContent').textContent,/Needs practice/);assert.match(el('profileContent').textContent,/Good/);assert.match(el('profileContent').textContent,/Listening not assessed/);assert.match(el('profileContent').textContent,/Example Student/);
+renderProfile(el('profileContent'),{user:{name:'Example Student',email:'student@example.test'},rows:[],lang:'ar'});assert.match(el('profileContent').textContent,/لا توجد محاولات/);
+w.testBridge.clear();assert.equal(w.testBridge.current(),'home');assert.equal(el('reviewItems').textContent,'');assert.equal(el('writingResponse').value,'');assert.deepEqual(errors,[]);console.log('PASS bilingual profile thresholds, clearing private quiz content (DOM only; no physical device)');
+w.close();
