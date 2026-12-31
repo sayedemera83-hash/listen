@@ -12,6 +12,23 @@ service cloud.firestore {
   function pair(v) {
    return v is string && v.size()==4 && v.matches('(0[0-3][1-4]|1[0-3][2-4]|2[0-3][34]|3[0-3]4)[0-3]');
   }
+  function pair2(v) {
+   return v is string && v.size()==6 && v.matches('(0[0-9]|1[0-4])[0-3](0[0-9]|1[0-4])[0-3]');
+  }
+  function band2(a,i) {
+   return pair2(a[i]) && pair2(a[i+1]) && pair2(a[i+2])
+    && (a[3]=='' ? a[i+3]=='' : pair2(a[i+3]));
+  }
+  function valid2(a) {
+   return a is list && a.size()==20 && band2(a,0) && band2(a,4) && band2(a,8) && band2(a,12) && band2(a,16);
+  }
+  match /placementHistory/{uid} {
+   allow get: if googleUser() && request.auth.uid == uid;
+   allow create,update: if googleUser() && request.auth.uid == uid
+    && request.resource.data.keys().hasOnly(['ids','updatedAt'])
+    && request.resource.data.ids is list && request.resource.data.ids.size() <= 300
+    && request.resource.data.updatedAt == request.time;
+  }
   function band(a,i) {
    return pair(a[i]) && pair(a[i+1]) && pair(a[i+2])
     && (a[3]=='' ? a[i+3]=='' : pair(a[i+3]));
@@ -28,11 +45,12 @@ service cloud.firestore {
     && request.resource.data.email == request.auth.token.email
     && request.resource.data.name == request.auth.token.get('name','')
     && request.resource.data.at == request.time
-    && request.resource.data.v == 1 && valid(request.resource.data.answers);
+    && ((request.resource.data.v == 1 && valid(request.resource.data.answers))
+    || (request.resource.data.v == 2 && valid2(request.resource.data.answers)));
   }
   match /placementConfig/wording {
    allow get: if true;
-   allow create,update: if owner() && request.resource.data.keys().size() <= 100;
+   allow create,update: if owner() && request.resource.data.keys().size() <= 300;
   }
  }
 }

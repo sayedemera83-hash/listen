@@ -16,3 +16,5 @@
 #distribution{display:flex;gap:9px;flex-wrap:wrap}
 @media(max-width:760px){header{height:auto;min-height:65px;flex-wrap:wrap;gap:8px;padding:10px 16px}header .header-note{display:none}#access button{padding:7px 9px;font-size:13px}#privacy button{width:100%;margin:4px 0}#records .facts{grid-template-columns:1fr}}
 @media print{#notice,#saved,#retrySave,#access,#adminTools,#editor,#closeRecords,#loadMore{display:none!important}}
+#startFull{margin-inline-start:6px;background:#fff;color:var(--navy)}
+@media(max-width:480px){.hero #start,.hero #startFull{width:100%;margin-inline-start:0;margin-top:12px}.hero .level-art{min-width:0}.level-circle{overflow-wrap:anywhere}}

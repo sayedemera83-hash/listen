@@ -11,7 +11,7 @@ async function connect(){
  await A.setPersistence(auth,A.browserSessionPersistence);
  const attempts=F.collection(db,'placementAttempts'),owner=F.doc(db,'placementConfig','owner'),wording=F.doc(db,'placementConfig','wording');
  const model=makeModel(app), originals=app.bank.map(q=>({...q}));
- let user=null,admin=false,session=0,attempt=null,source='home',all=false,rows=[],cursor=null,queryId=0;
+ let authReady=false,user=null,admin=false,session=0,attempt=null,source='home',all=false,rows=[],cursor=null,queryId=0;
  function nav(){
   el('access').hidden=!['home','result','records'].includes(app.current());
   el('enter').hidden=!!user||app.current()!=='home';
@@ -32,15 +32,15 @@ async function connect(){
  }
  F.getDocFromServer(wording).then(doc=>applyEdits(doc.data()||{})).catch(()=>notice('تعذّر تحديث صياغة الأسئلة. يمكنك استخدام النسخة المدمجة.'));
  A.onAuthStateChanged(auth,async account=>{
-  const ticket=++session;clean();admin=false;attempt=null;user=null;all=false;
+  authReady=false;const ticket=++session;clean();admin=false;attempt=null;user=null;all=false;
   if(app.current()==='records')app.show('home');
   text('saved','');el('retrySave').hidden=true;nav();
-  if(!account)return;
+  if(!account){authReady=true;return;}
   try{
    const {claims}=await account.getIdTokenResult();
    if(ticket!==session)return;
    if(!claims.email_verified||claims.firebase.sign_in_provider!=='google.com')throw Error('provider');
-   user={uid:account.uid,name:claims.name||'',email:claims.email};
+   user={uid:account.uid,name:claims.name||'',email:claims.email};authReady=true;
    notice('تم تسجيل الدخول. ستُحفظ المحاولات الجديدة في حسابك.');nav();
    try{const d=await F.getDocFromServer(owner);if(ticket===session)admin=d.data()?.email===claims.email}
    catch(e){if(ticket===session&&e.code!=='permission-denied')notice('تعذّر التحقق من صلاحية الإدارة. أعد تحميل الصفحة.')}
@@ -59,13 +59,26 @@ async function connect(){
   a.busy=true;el('retrySave').hidden=true;text('saved','جارٍ حفظ المحاولة…');
   try{
    a.answers??=model.pack(app.capture());
-   await F.setDoc(a.doc,{...user,at:F.serverTimestamp(),v:1,answers:a.answers});
+   await F.setDoc(a.doc,{...user,at:F.serverTimestamp(),v:2,answers:a.answers});
    a.done=true;if(a===attempt)text('saved','حُفظت النتيجة في محاولاتك.');
   }catch(e){if(a===attempt){text('saved','تعذّر تأكيد الحفظ. تحقق من الاتصال ثم أعد المحاولة.');el('retrySave').hidden=false}}
   finally{a.busy=false}
  }
  el('retrySave').onclick=save;
  window.placementAccount={
+  async reserve(){
+   if(!authReady)throw Error('Authentication pending');
+   if(!user)return app.localDraw();
+   const uid=user.uid,ticket=session,ref=F.doc(db,'placementHistory',uid);
+   const ids=await F.runTransaction(db,async tx=>{
+    const snap=await tx.get(ref),previous=snap.data()?.ids;
+    const draw=window.placementPolicy.select(app.bank,app.levels,app.skills,Array.isArray(previous)?previous:[]);
+    tx.set(ref,{ids:draw.history,updatedAt:F.serverTimestamp()});
+    return draw.ids;
+   });
+   if(ticket!==session||user?.uid!==uid)throw Error('Account changed');
+   return ids;
+  },
   screen(name){nav();if(name!=='records')clean()},
   begin(){attempt=user?{session,doc:F.doc(attempts)}:null;text('saved','');el('retrySave').hidden=true;notice('')},
   finish(){if(attempt)save();else text('saved','محاولة ضيف لم تُحفظ على السحابة. سجّل الدخول من الرئيسية قبل بدء المحاولة التالية لحفظها.')}
@@ -73,14 +86,14 @@ async function connect(){
  const headers=['التاريخ','المستوى','الدرجة','النسبة','القواعد / 10','المفردات / 10','القراءة / 10','الاستماع / 10'];
  const labels=()=>all?['الاسم','البريد',...headers]:headers;
  function filtered(){const s=el('searchStudent').value.toLowerCase().trim();return rows.filter(r=>!all||!s||(r.name+' '+r.email).toLowerCase().includes(s))}
- function cells(r){return [...(all?[r.name,r.email]:[]),r.at.toDate().toLocaleString('ar-EG'),r.level,r.total+' / '+r.max,r.percent+'%',...r.sub]}
+ function cells(r){return [...(all?[r.name,r.email]:[]),r.at.toDate().toLocaleString('ar-EG'),r.level==='Inconsistent'?'غير متسقة':r.level,r.total+' / '+r.max,r.percent+'%',...r.sub]}
  function renderRows(){
   const display=filtered(),latest=display[0], earlier=display.slice(1).find(r=>r.max===latest.max);
   const delta=earlier?latest.percent-earlier.percent:null;
   const stats=all?[['عدد الطلاب',new Set(display.map(r=>r.uid)).size],['المحاولات',display.length],['متوسط النسب',display.length?Math.round(display.reduce((n,r)=>n+r.percent,0)/display.length)+'%':'—']]:
-  [['المحاولات',display.length],['آخر مستوى',latest?.level||'—'],['التغيّر عن المحاولة المماثلة السابقة',delta===null?'—':(delta>0?'+':'')+delta+' نقطة مئوية']];
+  [['المحاولات',display.length],['آخر مستوى',latest?.level==='Inconsistent'?'غير متسقة':latest?.level||'—'],['التغيّر عن المحاولة المماثلة السابقة',delta===null?'—':(delta>0?'+':'')+delta+' نقطة مئوية']];
   el('stats').replaceChildren(...stats.map(([name,value])=>{const card=node('div','');card.className='panel fact';const b=node('strong',value);b.dir='auto';card.append(b,node('span',name));return card}));
-  el('distribution').replaceChildren(...(all?['Pre-A1',...app.levels].map(l=>{const n=node('span',l+' · '+display.filter(r=>r.level===l).length);n.className='pill';n.dir='ltr';return n}):[]));
+  el('distribution').replaceChildren(...(all?['Pre-A1',...app.levels,'Inconsistent'].map(l=>{const n=node('span',l+' · '+display.filter(r=>r.level===l).length);n.className='pill';n.dir='ltr';return n}):[]));
   const header=node('tr','');header.append(...labels().map(s=>node('th',s)));el('columns').replaceChildren(header);
   el('entries').replaceChildren(...display.map(r=>{const tr=node('tr','');tr.append(...cells(r).map(s=>{const td=node('td',s);td.dir='auto';return td}));return tr}));
   el('downloadResults').disabled=!display.length;
@@ -92,7 +105,7 @@ async function connect(){
   try{
    const q=F.query(attempts,...(all?[]:[F.where('uid','==',user.uid)]),F.orderBy('at','desc'),...(cursor?[F.startAfter(cursor)]:[]),F.limit(50));
    const page=await F.getDocsFromServer(q);if(ticket!==queryId)return;
-   const next=page.docs.map(d=>{const r=d.data();return {...r,...model.score(r.answers)}});
+   const next=page.docs.flatMap(d=>{const r=d.data();try{return [{...r,...model.score(r.answers,r.v??1)}]}catch(e){console.warn('Invalid attempt record',d.id);return []}});
    rows.push(...next);cursor=page.size===50?page.docs.at(-1):null;el('loadMore').hidden=!cursor;el('loadMore').textContent='عرض محاولات أقدم';renderRows();
   }catch(e){if(ticket===queryId){text('recordsNote','تعذّر تحميل المحاولات. تحقق من اتصالك والصلاحيات.');el('loadMore').hidden=false;el('loadMore').textContent='إعادة المحاولة'}}
  }
