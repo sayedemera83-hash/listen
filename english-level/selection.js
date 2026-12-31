@@ -11,11 +11,6 @@
   const valid=new Set(bank.map(q=>q.id)),used=new Set(draw);
   return {ids:draw,history:[...new Set(history.filter(id=>valid.has(id)&&!used.has(id))),...draw]};
  }
- function classify(bands,heard,skip,levels){
-  const passed=bands.map((n,i)=>n>=(skip?4:6)+(i===4?1:0)&&(skip||heard[i]>0));
-  const first=passed.indexOf(false);
-  const inconsistent=first>=0&&passed.slice(first+1).some(Boolean);
-  return {level:inconsistent?'Inconsistent':first<0?levels.at(-1):first===0?'Pre-A1':levels[first-1],inconsistent,passed};
- }
+ function classify(bands,heard,skip,levels){return root.placementScoring.estimate(bands,heard,skip,2);}
  root.placementPolicy={select,classify};
 })(globalThis);

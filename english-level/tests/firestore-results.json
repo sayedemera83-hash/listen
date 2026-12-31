@@ -1,0 +1,50 @@
+[
+  [
+    "valid V1 legacy and V2 new results saved (no score claim)",
+    "PASS"
+  ],
+  [
+    "A and B read own results only (direct ID)",
+    "PASS"
+  ],
+  [
+    "A own uid query allowed; B uid, unrestricted, oversized and no-limit rejected",
+    "PASS"
+  ],
+  [
+    "signed-out visitor cannot read/list/write results",
+    "PASS"
+  ],
+  [
+    "verified owner can read/list all, A cannot read owner config",
+    "PASS"
+  ],
+  [
+    "forged UID/email/name/score and invalid version rejected",
+    "PASS"
+  ],
+  [
+    "invalid duplicate question index, reverse order, invalid option, partial listening rejected",
+    "PASS"
+  ],
+  [
+    "saved results immutable even for verified owner, same ID resubmission denied",
+    "PASS"
+  ],
+  [
+    "skip listening valid V2 30-question payload",
+    "PASS"
+  ],
+  [
+    "history own only, B cannot read/write A, guest denied, repeated ID rejected",
+    "PASS"
+  ],
+  [
+    "bank access denied and owner-only wording update",
+    "PASS"
+  ],
+  [
+    "seven forms 280 distinct items; every form 40 and 2 per skill/level",
+    "PASS"
+  ]
+]
