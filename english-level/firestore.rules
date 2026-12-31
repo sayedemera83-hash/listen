@@ -1,0 +1,37 @@
+rules_version = '2';
+service cloud.firestore {
+ match /databases/{database}/documents {
+  function googleUser() {
+   return request.auth != null && request.auth.token.email_verified == true
+    && request.auth.token.firebase.sign_in_provider == 'google.com';
+  }
+  function owner() {
+   return googleUser() && get(/databases/$(database)/documents/placementConfig/owner).data.uid == request.auth.uid;
+  }
+  match /placementConfig/owner { allow get: if owner(); }
+  function pair(v) {
+   return v is string && v.size()==4 && v.matches('(0[0-3][1-4]|1[0-3][2-4]|2[0-3][34]|3[0-3]4)[0-3]');
+  }
+  function band(a,i) {
+   return pair(a[i]) && pair(a[i+1]) && pair(a[i+2])
+    && (a[3]=='' ? a[i+3]=='' : pair(a[i+3]));
+  }
+  function valid(a) {
+   return a is list && a.size()==20 && band(a,0) && band(a,4) && band(a,8) && band(a,12) && band(a,16);
+  }
+  match /placementAttempts/{id} {
+   allow read: if googleUser() && (resource.data.uid == request.auth.uid || owner());
+   allow create: if googleUser() && id.matches('[a-zA-Z0-9]{20}')
+    && request.resource.data.keys().hasOnly(['uid','email','name','at','v','answers'])
+    && request.resource.data.uid == request.auth.uid
+    && request.resource.data.email == request.auth.token.email
+    && request.resource.data.name == request.auth.token.get('name','')
+    && request.resource.data.at == request.time
+    && request.resource.data.v == 1 && valid(request.resource.data.answers);
+  }
+  match /placementConfig/wording {
+   allow get: if true;
+   allow create,update: if owner() && request.resource.data.keys().size() <= 100;
+  }
+ }
+}
