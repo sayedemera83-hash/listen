@@ -6,4 +6,4 @@ export default {
  messagingSenderId:"687994866741",
  appId:"1:687994866741:web:5678b0a5ff5de18a44b57c"
 };
-export const googleEnabled=false;
+export const googleEnabled=true;
