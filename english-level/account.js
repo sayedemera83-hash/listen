@@ -1,4 +1,4 @@
-import config from './config.js';
+import config,{googleEnabled} from './config.js';
 import {makeModel} from './model.mjs';
 const el=id=>document.getElementById(id), app=window.testBridge;
 const text=(id,msg)=>{el(id).textContent=msg;el(id).hidden=!msg};
@@ -42,7 +42,7 @@ async function connect(){
    if(!claims.email_verified||claims.firebase.sign_in_provider!=='google.com')throw Error('provider');
    user={uid:account.uid,name:claims.name||'',email:claims.email};
    notice('تم تسجيل الدخول. ستُحفظ المحاولات الجديدة في حسابك.');nav();
-   try{const d=await F.getDocFromServer(owner);if(ticket===session)admin=d.data()?.uid===account.uid}
+   try{const d=await F.getDocFromServer(owner);if(ticket===session)admin=d.data()?.email===claims.email}
    catch(e){if(ticket===session&&e.code!=='permission-denied')notice('تعذّر التحقق من صلاحية الإدارة. أعد تحميل الصفحة.')}
    if(ticket===session)nav();
   }catch(e){if(ticket===session){notice('تعذّر التحقق من الحساب. سجّل الدخول مجددًا.');await A.signOut(auth)}}
@@ -132,4 +132,4 @@ async function connect(){
  }
  el('publishEdit').onclick=()=>edit(false);el('restoreQuestion').onclick=()=>edit(true);
 }
-if(config)connect().catch(()=>notice('خدمة الحسابات غير متاحة الآن. يمكنك متابعة الاختبار كضيف.'));
+if(config&&googleEnabled)connect().catch(()=>notice('خدمة الحسابات غير متاحة الآن. يمكنك متابعة الاختبار كضيف.'));

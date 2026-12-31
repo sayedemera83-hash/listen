@@ -6,7 +6,7 @@ service cloud.firestore {
     && request.auth.token.firebase.sign_in_provider == 'google.com';
   }
   function owner() {
-   return googleUser() && get(/databases/$(database)/documents/placementConfig/owner).data.uid == request.auth.uid;
+   return googleUser() && get(/databases/$(database)/documents/placementConfig/owner).data.email == request.auth.token.email;
   }
   match /placementConfig/owner { allow get: if owner(); }
   function pair(v) {
@@ -20,7 +20,8 @@ service cloud.firestore {
    return a is list && a.size()==20 && band(a,0) && band(a,4) && band(a,8) && band(a,12) && band(a,16);
   }
   match /placementAttempts/{id} {
-   allow read: if googleUser() && (resource.data.uid == request.auth.uid || owner());
+   allow get: if googleUser() && (resource.data.uid == request.auth.uid || owner());
+   allow list: if googleUser() && request.query.limit <= 50 && (owner() || resource.data.uid == request.auth.uid);
    allow create: if googleUser() && id.matches('[a-zA-Z0-9]{20}')
     && request.resource.data.keys().hasOnly(['uid','email','name','at','v','answers'])
     && request.resource.data.uid == request.auth.uid
