@@ -51,4 +51,12 @@ await test('typed student name preserved for V3 only; verified account identity 
  for(const fields of [{uid:'B'},{email:'b@example.test'},{name:'Impostor'},{v:2,answers},{role:'admin'}])await assertFails(setDoc(badRef,{...typed,...fields}));
  await assertFails(updateDoc(ref,{studentName:'Changed'}));await assertFails(updateDoc(doc(O,'placementAttempts',ref.id),{studentName:'Changed'}));await assertFails(setDoc(doc(guest,'placementAttempts',badRef.id),typed));
 });
+await test('student profile: own verified UID only, required typed name, immutable, no list or role',async()=>{
+ const ref=doc(A,'studentProfiles','A'),other=doc(B,'studentProfiles','A');
+ const data={studentName:'محمد أحمد',createdAt:serverTimestamp()};
+ for(const invalid of [{...data,studentName:''},{...data,studentName:'   '},{...data,studentName:'x'.repeat(101)},{...data,studentName:42},{...data,role:'admin'},{createdAt:serverTimestamp()},{...data,createdAt:'invalid'}])await assertFails(setDoc(ref,invalid));
+ await assertFails(setDoc(other,data));await assertFails(setDoc(doc(guest,'studentProfiles','guest'),data));await assertSucceeds(setDoc(ref,data));assert.equal((await assertSucceeds(getDoc(ref))).data().studentName,'محمد أحمد');
+ await assertFails(getDoc(other));await assertFails(getDoc(doc(O,'studentProfiles','A')));await assertFails(getDoc(doc(guest,'studentProfiles','A')));await assertFails(getDocs(collection(A,'studentProfiles')));
+ await assertFails(updateDoc(ref,{studentName:'Changed'}));await assertFails(deleteDoc(ref));await assertFails(setDoc(ref,data));
+});
 await env.cleanup();fs.writeFileSync('tests/firestore-results.json',JSON.stringify(tests,null,2));console.log('Summary',tests.filter(t=>t[1]==='PASS').length+'/'+tests.length);
