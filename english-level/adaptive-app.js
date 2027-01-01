@@ -8,9 +8,9 @@ function read(key){try{return JSON.parse(localStorage.getItem(key)||"null");}cat
 function write(key,value){try{localStorage.setItem(key,JSON.stringify(value));}catch{storageOK=false;$("storageNotice").textContent="التخزين المحلي غير متاح؛ لا يمكن ضمان استكمال المحاولة بعد الإغلاق.";}}
 function save(){if(state)write(KEY,state);}
 let entryElapsed=false,confirmed=null;
-const NAME_SESSION=KEY+":student";
-function storeName(value){try{if(value)sessionStorage.setItem(NAME_SESSION,JSON.stringify(value));else sessionStorage.removeItem(NAME_SESSION);}catch{}}
-function restoreName(uid){try{const v=JSON.parse(sessionStorage.getItem(NAME_SESSION)||"null");return uid&&v?.uid===uid&&hasName(v.name)?{uid,name:v.name.trim().slice(0,100)}:null;}catch{return null;}}
+const NAME_SESSION=KEY+":student", NAME_COOKIE="ce_adaptive_student";
+function storeName(value){try{if(value)sessionStorage.setItem(NAME_SESSION,JSON.stringify(value));else sessionStorage.removeItem(NAME_SESSION);}catch{} try{document.cookie=NAME_COOKIE+"="+(value?encodeURIComponent(JSON.stringify(value)):"")+"; Max-Age="+(value?31536000:0)+"; Path=/listen/english-level/; SameSite=Lax; Secure";}catch{}}
+function restoreName(uid){try{const cookie=document.cookie.split("; ").find(x=>x.startsWith(NAME_COOKIE+"="));const v=JSON.parse(cookie?decodeURIComponent(cookie.slice(NAME_COOKIE.length+1)):sessionStorage.getItem(NAME_SESSION)||"null");return uid&&v?.uid===uid&&hasName(v.name)?{uid,name:v.name.trim().slice(0,100)}:null;}catch{return null;}}
 function confirmedName(uid){return uid&&confirmed?.uid===uid&&hasName(confirmed.name)?confirmed.name:"";}
 function confirmName(){const uid=activeUid(),name=enteredName();if(!uid||!name){refreshAccess();return;}confirmed={uid,name};storeName(confirmed);show("home");refreshAccess();$("start").focus();}
 function setEntryOpen(open){const dialog=$("entryDialog");if(open&&!dialog.open){if(typeof dialog.showModal==='function')dialog.showModal();else dialog.setAttribute('open','');}else if(!open&&dialog.open){if(typeof dialog.close==='function')dialog.close();else dialog.removeAttribute('open');}}
