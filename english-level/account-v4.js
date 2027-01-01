@@ -1,5 +1,6 @@
 import config,{googleEnabled} from './config.js';
 import {makeModel} from './model-v2.mjs';
+import {makeAdaptiveModel} from './adaptive-model.mjs';
 import {renderProfile,getLabels,formatDate} from './profile.mjs';
 const el=id=>document.getElementById(id),app=window.testBridge;
 const node=(tag,text)=>{const n=document.createElement(tag);n.textContent=text;return n};
@@ -15,31 +16,31 @@ function nav(){
  el('guestInvitation').hidden=google||app.current()!=='result';
 }
 function clean(){
- rows=[];cursor=null;more=false;queryId++;el('searchStudent').value='';
+ rows=[];cursor=null;more=false;queryId++;el('searchStudent').value='';for(const id of ['filterLevel','filterVersion','filterFrom','filterTo'])el(id).value='';
  for(const id of ['stats','entries','columns','distribution','accountEmail','recordsNote','profileContent'])el(id).replaceChildren();
  for(const id of ['adminTools','editor','loadMore','profileContent','profileHistoryTitle','profileLanguage'])el(id).hidden=true;
  el('downloadResults').disabled=true;
 }
 function clearPrivate(){attempt=null;clean();app.clear();notice('');}
-const headersAR=['التاريخ','المستوى','الدرجة','النسبة','القواعد / 10','المفردات / 10','القراءة / 10','الاستماع / 10','الإصدار','ملاحظة'];
-const headersEN=['Date','Level','Score','Percentage','Grammar / 10','Vocabulary / 10','Reading / 10','Listening / 10','Version','Note'];
+const headersAR=['التاريخ','المستوى','الدرجة','النسبة الوصفية','القواعد','المفردات','القراءة','الاستماع','الإصدار','ملاحظة'];
+const headersEN=['Date','Level','Score','Descriptive percentage','Grammar','Vocabulary','Reading','Listening','Version','Note'];
 const labels=()=>all?['الاسم','البريد',...headersAR]:lang==='en'?headersEN:headersAR;
-function visibleRows(){const s=el('searchStudent').value.toLowerCase().trim();return rows.filter(r=>all?!s||(r.name+' '+r.email).toLowerCase().includes(s):r.uid===user?.uid);}
-function cells(r){return [...(all?[r.name,r.email]:[]),formatDate(r.at,!all?lang:'ar'),r.level,r.total+' / '+r.max,r.percent+'%',...r.sub,r.v,[r.inconsistent?(!all&&lang==='en'?'Your answers are inconsistent':'إجاباتك غير متسقة'):'',r.skipListening?(!all&&lang==='en'?'Listening not assessed':'الاستماع لم يُقيَّم'):''].filter(Boolean).join(' · ')];}
+function visibleRows(){const s=el('searchStudent').value.toLowerCase().trim(),level=el('filterLevel').value,version=el('filterVersion').value,from=el('filterFrom').value,to=el('filterTo').value;return rows.filter(r=>{if(!all)return r.uid===user?.uid;const t=r.at?.toMillis?.()??0;return (!s||(r.name+' '+r.email).toLowerCase().includes(s))&&(!level||r.level===level)&&(!version||(version==='classic'?r.v!==3:r.v===3))&&(!from||t>=new Date(from+'T00:00:00').getTime())&&(!to||t<new Date(to+'T00:00:00').getTime()+86400000);});}
+function cells(r){return [...(all?[r.name,r.email]:[]),formatDate(r.at,!all?lang:'ar'),r.level,r.total+' / '+r.max,r.percent+'%',...r.sub.map((n,i)=>Number.isFinite(n)?n+'/'+(r.subMax?.[i]??10):'—'),r.v,[r.inconsistent?(!all&&lang==='en'?'Your answers are inconsistent':'إجاباتك غير متسقة'):'',r.skipListening?(!all&&lang==='en'?'Listening not assessed':'الاستماع لم يُقيَّم'):'',r.partialListening?(!all&&lang==='en'?'Some listening skipped':'استماع جزئي'):'',r.adaptive?(!all&&lang==='en'?'Adaptive pilot':'اختبار تكيفي تجريبي'):''].filter(Boolean).join(' · ')];}
 function renderRows(){
  const display=visibleRows(),L=getLabels(lang);
  if(!all){
   renderProfile(el('profileContent'),{user:{name:user.displayName||'',email:user.email||'',photoURL:user.photoURL||null},rows:display,lang});el('profileContent').hidden=false;el('profileHistoryTitle').hidden=false;el('profileHistoryTitle').textContent=L.history;el('profileLanguage').hidden=false;el('profileLanguage').textContent=L.language;el('dashboardTitle').textContent=L.profile;el('closeRecords').textContent=L.back;
  }
- el('stats').hidden=!all;el('stats').replaceChildren(...(all?[['عدد الطلاب',new Set(display.map(r=>r.uid)).size],['المحاولات',display.length],['متوسط النسب',display.length?Math.round(display.reduce((a,r)=>a+r.percent,0)/display.length)+'%':'—']]:[]).map(([label,value])=>{const c=node('div','');c.className='panel fact';c.append(node('strong',value),node('span',label));return c}));
- el('distribution').replaceChildren(...(all?['Pre-A1',...app.levels].map(l=>{const n=node('span',l+' · '+display.filter(r=>r.level===l).length);n.className='pill';return n}):[]));
+ el('stats').hidden=!all;el('stats').replaceChildren(...(all?[['الطلاب المعروضون',new Set(display.map(r=>r.uid)).size],['المحاولات المعروضة',display.length],['الاختبارات التكيفية',display.filter(r=>r.v===3).length]]:[]).map(([label,value])=>{const c=node('div','');c.className='panel fact';c.append(node('strong',value),node('span',label));return c}));
+ el('distribution').replaceChildren(...(all?['Pre-A1',...app.levels,'C1','C2','Undetermined'].map(l=>{const n=node('span',l+' · '+display.filter(r=>r.level===l).length);n.className='pill';return n}):[]));
  const head=node('tr','');head.append(...labels().map(x=>node('th',x)));el('columns').replaceChildren(head);
  el('entries').replaceChildren(...display.map(r=>{const tr=node('tr','');tr.append(...cells(r).map(x=>{const d=node('td',x);d.dir='auto';return d}));return tr}));
  el('downloadResults').disabled=!admin||!all||display.length===0||display.length>500;
- el('recordsNote').textContent=(!all&&lang==='en'?display.length+' loaded attempts. Results are approximate.':display.length+' محاولة معروضة. النتائج تقديرية، والتصحيح محلي في المتصفح.')+(more?(!all&&lang==='en'?' Load older attempts for full history.':' حمّل المحاولات الأقدم لاستعراض السجل الكامل.'):'');
+ el('recordsNote').textContent=(!all&&lang==='en'?display.length+' loaded attempts. Results are approximate.':display.length+' محاولة معروضة. النتائج تقديرية؛ لا تقارن النسب بين الاختبار التكيفي والثابت مباشرة. البحث والإحصائيات للنتائج المحمّلة فقط.')+(more?(!all&&lang==='en'?' Load older attempts for full history.':' حمّل المحاولات الأقدم لاستعراض السجل الكامل.'):'');
  el('loadMore').hidden=!more;el('loadMore').textContent=all?'عرض محاولات أقدم':L.more;
 }
-const model=makeModel(app),originals=app.bank.map(q=>({...q}));
+const model=makeModel(app),adaptiveModel=makeAdaptiveModel({bank:app.bank,extra:window.ADAPTIVE_EXTRA,core:window.AdaptiveCore}),originals=app.bank.map(q=>({...q}));
 const status=(msg,retry=false)=>{el('saved').textContent=msg;el('saved').hidden=!msg;el('retrySave').hidden=!retry;};
 async function connect(){
  const cdn='./vendor/';
@@ -62,7 +63,7 @@ async function connect(){
    user={uid:account.uid,name:claims.name||'',email:claims.email,displayName:account.displayName||claims.name||'',photoURL:account.photoURL||null};
    authReady=true;notice('تم تسجيل الدخول. ستُحفظ المحاولات الجديدة في حسابك.');nav();
    try{const d=await F.getDocFromServer(owner);if(ticket===session)admin=d.data()?.email===claims.email;}catch(e){if(ticket===session&&e.code!=='permission-denied')notice('تعذّر التحقق من صلاحية المدير.');}
-   if(ticket===session)nav();
+   if(ticket===session){nav();if(new URLSearchParams(window.location.search).get('account')==='profile'&&app.current()==='home')openDashboard(false);}
   }catch(e){if(ticket===session){notice('تعذّر التحقق من الحساب. سجّل الدخول مجددًا.');await A.signOut(auth);}}
  });
  el('enter').onclick=()=>el('privacy').showModal();el('guestSignIn').onclick=()=>el('privacy').showModal();el('cancelLogin').onclick=()=>el('privacy').close();
@@ -120,7 +121,7 @@ async function connect(){
    // Non-admin queries MUST include uid==auth.uid; Firestore rules reject unscoped or foreign queries.
    const q=F.query(attempts,...(all?[]:[F.where('uid','==',uid)]),F.orderBy('at','desc'),...(cursor?[F.startAfter(cursor)]:[]),F.limit(50));
    const page=await F.getDocsFromServer(q);if(id!==queryId||ticket!==session||!user)return;
-   const added=page.docs.flatMap(d=>{const r=d.data();if(!all&&r.uid!==uid)return [];try{return [{id:d.id,...r,v:r.v??1,...model.score(r.answers,r.v??1)}];}catch{return [];}});
+   const added=page.docs.flatMap(d=>{const r=d.data();if(!all&&r.uid!==uid)return [];try{return [{id:d.id,...r,v:r.v??1,...(r.v===3?adaptiveModel.score(r.answers):model.score(r.answers,r.v??1))}];}catch{return [];}});
    rows=[...new Map([...rows,...added].map(r=>[r.id,r])).values()].sort((a,b)=>b.at.toMillis()-a.at.toMillis());
    cursor=page.size===50?page.docs.at(-1):null;more=!!cursor;renderRows();
   }catch(e){if(id===queryId&&ticket===session){el('recordsNote').textContent='تعذّر تحميل النتائج. تحقق من الاتصال والصلاحيات وأعد المحاولة.';el('loadMore').hidden=false;}}
@@ -130,7 +131,7 @@ async function connect(){
   el('adminTools').hidden=!all;el('dashboardTitle').textContent=all?'لوحة المدير':getLabels(lang).profile;el('accountEmail').textContent=all?user.email:'';el('closeRecords').textContent='عودة';el('dashboardTitle').focus();loadPage();
  }
  el('adminBtn').onclick=()=>openDashboard(true);el('historyBtn').onclick=()=>openDashboard(false);
- el('closeRecords').onclick=()=>{all=false;clean();app.show(source);};el('loadMore').onclick=loadPage;el('searchStudent').oninput=renderRows;
+ el('closeRecords').onclick=()=>{all=false;clean();app.show(source);};el('loadMore').onclick=loadPage;el('searchStudent').oninput=renderRows;for(const id of ['filterLevel','filterVersion','filterFrom','filterTo'])el(id).onchange=renderRows;
  el('profileLanguage').onclick=()=>{if(!user||all)return;lang=lang==='ar'?'en':'ar';renderRows();};
  el('downloadResults').onclick=async()=>{
   if(!admin||!all||!user)return;const ticket=session,uid=user.uid;

@@ -1,7 +1,7 @@
 import fs from 'node:fs';import assert from 'node:assert/strict';import {JSDOM} from 'jsdom';
 const root=new URL('../',import.meta.url);
 let html=fs.readFileSync(new URL('index.html',root),'utf8');
-for(const file of ['bank-300-v2.js','scoring-v2.js','selection-v2.js'])html=html.replace('<script src="./'+file+'"></script>',()=>'<script>'+fs.readFileSync(new URL(file,root),'utf8')+'</script>');
+for(const file of ['bank-300-v2.js','adaptive-bank.js','adaptive-core.js','scoring-v2.js','selection-v2.js'])html=html.replace('<script src="./'+file+'"></script>',()=>'<script>'+fs.readFileSync(new URL(file,root),'utf8')+'</script>');
 const d=new JSDOM(html,{runScripts:'dangerously',url:'https://example.test/english-level',beforeParse(w){w.scrollTo=()=>{};w.confirm=()=>true;}});
 const w=d.window;globalThis.window=w;globalThis.document=w.document;globalThis.confirm=()=>true;
 let authObserver=null,history=[],fail=false,saveCalls=0;

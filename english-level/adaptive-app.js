@@ -16,7 +16,7 @@ function newRound(level){
 }
 function start(){if(state&&!state.finished&&!confirm("هل تريد بدء محاولة جديدة بدل المحاولة الحالية؟"))return;
  const entered=$("studentName").value.trim().slice(0,100);
- state={version:1,rounds:[],current:null,pos:0,finished:false,name:entered,startedAt:new Date().toISOString(),id:"CE-"+Date.now().toString(36).toUpperCase()+"-"+Math.random().toString(36).slice(2,6).toUpperCase()};newRound(C.next([],pool));show("test");render();}
+ state={ownerUid:window.adaptiveCloud?.uid()||null,version:1,rounds:[],current:null,pos:0,finished:false,name:entered,startedAt:new Date().toISOString(),id:"CE-"+Date.now().toString(36).toUpperCase()+"-"+Math.random().toString(36).slice(2,6).toUpperCase()};newRound(C.next([],pool));show("test");render();}
 function current(){let item=state.current.items[state.pos];return [item,byId.get(item.id)];}
 function setAudioStatus(text){$("audioStatus").textContent=text;}
 function cancelAudio(){token++;busy=false;clearTimeout(timer);if(media){media.onended=media.onerror=null;media.pause();media=null;}if(utterance&&"speechSynthesis" in window){utterance.onend=utterance.onerror=null;window.speechSynthesis.cancel();utterance=null;}}
@@ -57,6 +57,7 @@ function showResult(){
  $("skillScores").replaceChildren(...C.SKILLS.map(s=>{let v=r.skills[s],box=node("div","","score"),bar=document.createElement("meter");bar.max=Math.max(v.assessed,1);bar.value=v.correct;bar.setAttribute("aria-label",skillsAR[s]);box.append(node("span",skillsAR[s]),bar,node("strong",v.assessed?v.correct+"/"+v.assessed+(v.skipped?" (+"+v.skipped+" skipped)":""):"لم يُقيّم"));return box;}));
  const labels={pass:"اجتاز المجموعة",fail:"لم يجتز المجموعة",mixed:"نتيجة مختلطة"};
  $("bandScores").replaceChildren(...r.bands.filter(b=>b.rounds).map(b=>{const div=node("div","","band");div.append(node("strong",b.level),node("span",b.correct+" / "+b.assessed+" · "+labels[b.decision]));return div;}));
+ window.adaptiveCloud?.refresh();
 }
 const criteria={speaking:["أجبت عن المطلوب بأمثلة مناسبة","الكلام مفهوم والنطق واضح","ربطت الأفكار وتحدثت باسترسال مناسب","استخدمت مفردات وتراكيب مناسبة للمهمة"],writing:["غطيت المطلوب","نظمت الأفكار وترابطت الجمل","استخدمت مفردات وقواعد مناسبة","راعيت أسلوب المهمة والإملاء والترقيم"]};
 function clearRecording(){stopRecording();if(recordUrl){URL.revokeObjectURL(recordUrl);recordUrl=null;}$("recorded").hidden=true;$("recorded").removeAttribute("src");$("saveRecording").hidden=true;$("recordStatus").textContent="";}
@@ -86,5 +87,11 @@ $("practice").onclick=()=>{const r=C.report(state.rounds,pool);show("production"
 $("backResult").onclick=showResult;$("start").onclick=start;$("again").onclick=()=>{show("home");refreshHome();};$("saveExit").onclick=()=>{save();show("home");refreshHome();};$("resume").onclick=()=>{if(state.finished)showResult();else{show("test");render();}};$("print").onclick=()=>window.print();
 window.addEventListener("pagehide",()=>{save();cancelAudio();stopRecording();stopRecognition();});
 try{const saved=read(KEY);if(C.validState(saved,pool)){state=saved;$("studentName").value=typeof state.name==="string"?state.name:"";}}catch{}
+window.adaptiveBridge={
+ snapshot(){return state?.finished?{id:state.id,rounds:state.rounds,ownerUid:state.ownerUid||null,receipt:state.receipt||null}:null;},
+ claim(id,uid,docId){if(!state?.finished||state.id!==id||state.ownerUid&&state.ownerUid!==uid)return null;if(state.receipt&&(state.receipt.uid!==uid||!/^[A-Za-z0-9]{20}$/.test(state.receipt.docId)))return null;state.ownerUid=uid;state.receipt??={uid,docId,saved:false};save();return state.receipt;},
+ saved(id,uid,docId){if(state?.id===id&&state.receipt?.uid===uid&&state.receipt?.docId===docId){state.receipt.saved=true;save();return true;}return false;},
+ checkOwner(uid){if(state?.ownerUid&&state.ownerUid!==uid){state=null;write(KEY,null);$("studentName").value="";clearRecording();$("writing").value="";$("transcript").value="";show("home");refreshHome();}}
+};
 refreshHome();
 })();

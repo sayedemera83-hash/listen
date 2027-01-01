@@ -1,3 +1,6 @@
+// Existing schema: placementAttempts/{20-char ID}: uid, verified email/name, server timestamp at, version v, bounded answers. Immutable.
+// placementHistory/{uid}: legacy ordered IDs and updatedAt (own account only). placementConfig/owner: existing trusted owner identity.
+// placementConfig/wording: existing public non-PII question overrides; only owner may write.
 rules_version = '2';
 service cloud.firestore {
  match /databases/{database}/documents {
@@ -37,17 +40,31 @@ service cloud.firestore {
   function valid(a) {
    return a is list && a.size()==20 && band(a,0) && band(a,4) && band(a,8) && band(a,12) && band(a,16);
   }
+  // V3 answers: one compact string, 3–6 consecutive 13-character rounds. Each encodes level (0–5),
+  // four bounded question indices, then 0–3 choice (X only for skipped listening).
+  // A1–B2 have 15 items per skill; C1/C2 have 4. Scoring stays client-side.
+  function valid3(a) {
+   return a is string && a.size() >= 39 && a.size() <= 78
+    && a.matches('1((0[0-9]|1[0-4])[0-3]){3}(0[0-9]|1[0-4])[0-3X]([0-3]((0[0-9]|1[0-4])[0-3]){3}(0[0-9]|1[0-4])[0-3X]|[45](0[0-3][0-3]){3}0[0-3][0-3X]){2,5}');
+  }
+  function validAdaptiveAttempt(d) {
+   return d.uid is string && d.uid.size() > 0 && d.uid.size() <= 128
+    && d.email is string && d.email.size() <= 320 && d.name is string && d.name.size() <= 150
+    && d.at is timestamp && d.v == 3 && valid3(d.answers);
+  }
   match /placementAttempts/{id} {
    allow get: if googleUser() && (resource.data.uid == request.auth.uid || owner());
    allow list: if googleUser() && request.query.limit <= 50 && (owner() || resource.data.uid == request.auth.uid);
    allow create: if googleUser() && id.matches('[a-zA-Z0-9]{20}')
     && request.resource.data.keys().hasOnly(['uid','email','name','at','v','answers'])
+    && request.resource.data.keys().hasAll(['uid','email','name','at','v','answers'])
     && request.resource.data.uid == request.auth.uid
     && request.resource.data.email == request.auth.token.email
     && request.resource.data.name == request.auth.token.get('name','')
     && request.resource.data.at == request.time
-    && ((request.resource.data.v == 1 && valid(request.resource.data.answers))
-    || (request.resource.data.v == 2 && valid2(request.resource.data.answers)));
+    && (request.resource.data.v == 1 ? valid(request.resource.data.answers)
+    : (request.resource.data.v == 2 ? valid2(request.resource.data.answers)
+    : (request.resource.data.v == 3 && validAdaptiveAttempt(request.resource.data))));
    allow update,delete: if false;
   }
   match /placementConfig/wording {

@@ -6,14 +6,14 @@
 <title>Collect English | الاختبار التكيفي</title><link rel="stylesheet" href="adaptive.css">
 </head>
 <body>
-<header><div class="brand"><b>CE</b><span>Collect English</span></div><a href="./">الاختبار السابق</a><a href="../">القراءة والاستماع</a></header>
+<header><div class="brand"><b>CE</b><span>Collect English</span></div><a href="./">الاختبار السابق</a><a href="../">القراءة والاستماع</a><div class="cloudNav"><button id="cloudLogin" hidden disabled>الدخول بحساب Google</button><button id="cloudLogout" hidden>خروج</button><a id="cloudProfile" href="./?account=profile" hidden>ملفي الشخصي</a><span id="cloudIdentity" role="status"></span></div></header>
 <main>
 <section id="home" class="panel">
  <div class="eyebrow">اختبار تكيفي تجريبي · A1–C2</div>
  <h1>اعرف مستواك، خطوة بخطوة</h1>
  <p>ابدأ بمستوى A2؛ وتتغير صعوبة المجموعة التالية وفق أدائك. من 12 إلى 24 سؤالًا فقط، في القواعد والمفردات والقراءة والاستماع.</p>
  <div class="levels" aria-label="المستويات"><span>A1</span><span>A2</span><span>B1</span><span>B2</span><span>C1</span><span>C2</span></div>
- <p class="note">النتيجة تقدير تعليمي أولي، وليست شهادة دولية. يحفظ هذا الإصدار التجريبي التقدم والنتيجة على هذا المتصفح فقط. لحفظ نتائجك السابقة عبر Google استخدم الاختبار السابق.</p>
+ <p class="note">النتيجة تقدير تعليمي أولي، وليست شهادة دولية. يحفظ الاختبار التقدم على هذا المتصفح. يمكنك استكمال الاختبار كضيف وطباعة النتيجة. سيظهر حفظ النتيجة في الحساب عند تفعيله.</p>
  <label for="studentName">اسم الطالب (اختياري للتقرير)</label><input id="studentName" autocomplete="off" maxlength="100" placeholder="اسم الطالب"><p class="note">الاسم اختياري ويظل على جهازك.</p><button id="start" class="primary">ابدأ اختبارًا جديدًا</button> <button id="resume" hidden>استكمال المحاولة</button>
  <p class="note" id="storageNotice" role="status"></p>
 </section>
@@ -30,7 +30,7 @@
  <p id="reportWarning" class="note"></p><h2>أداء كل مهارة</h2><div id="skillScores" class="scores"></div>
  <h2>المجموعات التي اختبرتها</h2><div id="bandScores"></div>
  <p class="note">لا تُقارن النسبة مباشرة بنتائج اختبار ثابت لأن صعوبة الأسئلة تتغير. مهارات المحادثة والكتابة منفصلة عن التقدير الموضوعي.</p>
- <div class="actions"><button id="practice" class="primary">استكمل المحادثة والكتابة</button><button id="print">طباعة / حفظ PDF</button><button id="again">اختبار جديد</button></div>
+ <div class="cloudResult note" id="cloudResult"><button id="cloudSave" hidden disabled>حفظ النتيجة في حسابي</button><p id="cloudSaveStatus" role="status">حفظ نتائج الاختبار التكيفي في الحساب قيد التحقق. النتيجة محفوظة على هذا الجهاز.</p></div><div class="actions"><button id="practice" class="primary">استكمل المحادثة والكتابة</button><button id="print">طباعة / حفظ PDF</button><button id="again">اختبار جديد</button></div>
 </section>
 <section id="production" class="panel" hidden>
  <div class="eyebrow">تدريب مجاني · دون خدمة مدفوعة</div><h1>المحادثة والكتابة</h1>
@@ -49,5 +49,5 @@
 </section>
 </main>
 <footer>Collect English · تقدير تعليمي غير معتمد · لا توجد رسوم أو خدمة تقييم مدفوعة</footer>
-<script src="bank-300-v2.js"></script><script src="adaptive-bank.js"></script><script src="adaptive-core.js"></script><script src="adaptive-app.js"></script>
+<script src="bank-300-v2.js"></script><script src="adaptive-bank.js"></script><script src="adaptive-core.js"></script><script src="adaptive-app.js"></script><script type="module" src="adaptive-account.js"></script>
 </body></html>
