@@ -41,4 +41,14 @@ await test('valid V3 adaptive attempt; same permissions, bounded payload and imm
  for(const bad of [{...payload('A','a@example.test','Student A',3,v3),uid:'B'},{...payload('A','a@example.test','Student A',3,v3),name:'x'.repeat(1000)},{...payload('A','a@example.test','Student A',3,v3),level:'C2'}])await assertFails(setDoc(invalid,bad));
  await assertFails(setDoc(doc(guest,'placementAttempts',idV3Bad),payload('A','a@example.test','Student A',3,v3)));
 });
+await test('typed student name preserved for V3 only; verified account identity and immutable owner-only results',async()=>{
+ const ref=doc(A,'placementAttempts','GGGGGGGGGGGGGGGGGGGG'),badRef=doc(A,'placementAttempts','HHHHHHHHHHHHHHHHHHHH');
+ const typed={...payload('A','a@example.test','Student A',3,v3),studentName:'محمد أحمد'};
+ await assertSucceeds(setDoc(ref,typed));
+ assert.equal((await assertSucceeds(getDoc(doc(O,'placementAttempts',ref.id)))).data().studentName,'محمد أحمد');
+ await assertFails(getDoc(doc(B,'placementAttempts',ref.id)));await assertFails(getDoc(doc(guest,'placementAttempts',ref.id)));
+ for(const studentName of ['', '   ', '\u00a0', 'x'.repeat(101), 123, null, ['Student']])await assertFails(setDoc(badRef,{...typed,studentName}));
+ for(const fields of [{uid:'B'},{email:'b@example.test'},{name:'Impostor'},{v:2,answers},{role:'admin'}])await assertFails(setDoc(badRef,{...typed,...fields}));
+ await assertFails(updateDoc(ref,{studentName:'Changed'}));await assertFails(updateDoc(doc(O,'placementAttempts',ref.id),{studentName:'Changed'}));await assertFails(setDoc(doc(guest,'placementAttempts',badRef.id),typed));
+});
 await env.cleanup();fs.writeFileSync('tests/firestore-results.json',JSON.stringify(tests,null,2));console.log('Summary',tests.filter(t=>t[1]==='PASS').length+'/'+tests.length);

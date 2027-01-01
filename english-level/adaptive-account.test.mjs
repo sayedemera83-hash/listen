@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {makeAdaptiveModel} from './adaptive-model.mjs';
+import {resultStudentName} from './result-name.mjs';
 const read=p=>fs.readFileSync(new URL(p,import.meta.url),'utf8');
 const win={},bank=new Function(read('./bank-300-v2.js')+'\nreturn QUESTION_BANK')();
 new Function('window',read('./adaptive-bank.js'))(win);
@@ -36,7 +37,7 @@ await elements.cloudLogin.onclick();assert.equal(popup,1);assert.equal(win.adapt
 state={id:'test-objective-only',rounds,ownerUid:'A',name:'Typed Student',receipt:null};win.adaptiveCloud.refresh();assert.equal(elements.cloudSave.disabled,false);
 await elements.cloudSave.onclick();assert.equal(calls.length,1);assert.equal(state.receipt.saved,false);assert.match(elements.cloudSaveStatus.textContent,/تعذّر الحفظ/);
 mode='ack-lost';await elements.cloudSave.onclick();assert.equal(calls.length,2);assert.equal(calls[0].id,calls[1].id);assert.equal(records.size,1);assert.equal(state.receipt.saved,true);assert.equal(elements.cloudSave.disabled,true);
-const payload=calls[1].payload;assert.deepEqual(Object.keys(payload).sort(),['answers','at','email','name','uid','v']);assert.equal(payload.v,3);assert.equal(payload.uid,'A');assert.equal(model.score(payload.answers).level,'C2');
+const payload=calls[1].payload;assert.deepEqual(Object.keys(payload).sort(),['answers','at','email','name','studentName','uid','v']);assert.equal(payload.v,3);assert.equal(payload.uid,'A');assert.equal(payload.name,'Student A');assert.equal(payload.studentName,'Typed Student');assert.equal(resultStudentName(payload),'Typed Student');assert.equal(resultStudentName({v:3,name:'Legacy Google'}),'Legacy Google');assert.equal(resultStudentName({v:2,name:'Legacy Student'}),'Legacy Student');assert.equal(resultStudentName({v:3,name:'Legacy Google',studentName:'  '}),'Legacy Google');assert.match(read('./account-v4.js'),/name:resultStudentName\(r\)/);assert.equal(model.score(payload.answers).level,'C2');
 await elements.cloudSave.onclick();assert.equal(calls.length,2);
 await observer(account('B','b@example.test','Student B'));assert.equal(state,null);assert.equal(cleared,1);assert.equal(elements.cloudSave.disabled,true);
 await elements.cloudLogout.onclick();assert.equal(win.adaptiveCloud.uid(),null);assert.equal(records.size,1);

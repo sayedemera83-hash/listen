@@ -35,3 +35,6 @@
 .profile-bar-col{min-width:42px;display:flex;align-items:center;flex-direction:column;gap:3px}
 .profile-bar{background:var(--teal);width:26px;border-radius:5px 5px 0 0}
 @media(max-width:640px){.profile-head,.profile-box{padding:16px}.profile-metrics{grid-template-columns:1fr 1fr}.profile-avatar{width:52px;height:52px}.profile-metrics strong{font-size:16px}}
+
+/* Match the printed Collect English cover and table accents. */
+header{border-bottom:3px solid var(--yellow)}.book-wordmark{font-weight:850;color:var(--navy);letter-spacing:-.05em;border-bottom:3px solid var(--yellow)}.book-wordmark strong{color:var(--teal)}#records th{background:var(--navy)}#records tbody tr:nth-child(even){background:#eef3fa}#records td,#records th{border:1px solid var(--line)}#records .profile-box,#records .profile-head{border-radius:4px}#records .profile-avatar{background:var(--teal)}

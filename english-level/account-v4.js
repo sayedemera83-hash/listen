@@ -2,6 +2,7 @@ import config,{googleEnabled} from './config.js';
 import {makeModel} from './model-v2.mjs';
 import {makeAdaptiveModel} from './adaptive-model.mjs';
 import {renderProfile,getLabels,formatDate} from './profile.mjs';
+import {resultStudentName} from './result-name.mjs';
 const el=id=>document.getElementById(id),app=window.testBridge;
 const node=(tag,text)=>{const n=document.createElement(tag);n.textContent=text;return n};
 const notice=msg=>{el('notice').textContent=msg;el('notice').hidden=!msg};
@@ -24,7 +25,7 @@ function clean(){
 function clearPrivate(){attempt=null;clean();app.clear();notice('');}
 const headersAR=['التاريخ','المستوى','الدرجة','النسبة الوصفية','القواعد','المفردات','القراءة','الاستماع','الإصدار','ملاحظة'];
 const headersEN=['Date','Level','Score','Descriptive percentage','Grammar','Vocabulary','Reading','Listening','Version','Note'];
-const labels=()=>all?['الاسم','البريد',...headersAR]:lang==='en'?headersEN:headersAR;
+const labels=()=>all?['اسم الطالب','البريد',...headersAR]:lang==='en'?headersEN:headersAR;
 function visibleRows(){const s=el('searchStudent').value.toLowerCase().trim(),level=el('filterLevel').value,version=el('filterVersion').value,from=el('filterFrom').value,to=el('filterTo').value;return rows.filter(r=>{if(!all)return r.uid===user?.uid;const t=r.at?.toMillis?.()??0;return (!s||(r.name+' '+r.email).toLowerCase().includes(s))&&(!level||r.level===level)&&(!version||(version==='classic'?r.v!==3:r.v===3))&&(!from||t>=new Date(from+'T00:00:00').getTime())&&(!to||t<new Date(to+'T00:00:00').getTime()+86400000);});}
 function cells(r){return [...(all?[r.name,r.email]:[]),formatDate(r.at,!all?lang:'ar'),r.level,r.total+' / '+r.max,r.percent+'%',...r.sub.map((n,i)=>Number.isFinite(n)?n+'/'+(r.subMax?.[i]??10):'—'),r.v,[r.inconsistent?(!all&&lang==='en'?'Your answers are inconsistent':'إجاباتك غير متسقة'):'',r.skipListening?(!all&&lang==='en'?'Listening not assessed':'الاستماع لم يُقيَّم'):'',r.partialListening?(!all&&lang==='en'?'Some listening skipped':'استماع جزئي'):'',r.adaptive?(!all&&lang==='en'?'Adaptive pilot':'اختبار تكيفي تجريبي'):''].filter(Boolean).join(' · ')];}
 function renderRows(){
@@ -121,7 +122,7 @@ async function connect(){
    // Non-admin queries MUST include uid==auth.uid; Firestore rules reject unscoped or foreign queries.
    const q=F.query(attempts,...(all?[]:[F.where('uid','==',uid)]),F.orderBy('at','desc'),...(cursor?[F.startAfter(cursor)]:[]),F.limit(50));
    const page=await F.getDocsFromServer(q);if(id!==queryId||ticket!==session||!user)return;
-   const added=page.docs.flatMap(d=>{const r=d.data();if(!all&&r.uid!==uid)return [];try{return [{id:d.id,...r,v:r.v??1,...(r.v===3?adaptiveModel.score(r.answers):model.score(r.answers,r.v??1))}];}catch{return [];}});
+   const added=page.docs.flatMap(d=>{const r=d.data();if(!all&&r.uid!==uid)return [];try{return [{id:d.id,...r,v:r.v??1,...(r.v===3?adaptiveModel.score(r.answers):model.score(r.answers,r.v??1)),name:resultStudentName(r)}];}catch{return [];}});
    rows=[...new Map([...rows,...added].map(r=>[r.id,r])).values()].sort((a,b)=>b.at.toMillis()-a.at.toMillis());
    cursor=page.size===50?page.docs.at(-1):null;more=!!cursor;renderRows();
   }catch(e){if(id===queryId&&ticket===session){el('recordsNote').textContent='تعذّر تحميل النتائج. تحقق من الاتصال والصلاحيات وأعد المحاولة.';el('loadMore').hidden=false;}}
