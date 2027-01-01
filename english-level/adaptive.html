@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="اختبار تكيفي تعليمي من A1 إلى C2، قصير وتدريجي مع تمارين المحادثة والكتابة.">
-<title>Collect English | الاختبار التكيفي</title><link rel="stylesheet" href="adaptive.css?v=20270101-collect-book">
+<title>Collect English | الاختبار التكيفي</title><link rel="stylesheet" href="adaptive.css?v=20270101-entry-dialog">
 </head>
 <body>
-<header><div class="brand" aria-label="Collect English"><span>Collect <strong>English</strong></span></div><a href="../">القراءة والاستماع</a><div class="cloudNav"><button id="cloudLogin" hidden disabled>الدخول بحساب Google</button><button id="cloudLogout" hidden>خروج</button><a id="cloudProfile" href="./?account=profile" hidden>ملفي الشخصي</a><span id="cloudIdentity" role="status"></span></div></header>
+<header><div class="brand" aria-label="Collect English"><span>Collect <strong>English</strong></span></div><a href="../">القراءة والاستماع</a><div class="cloudNav"><button id="cloudLogout" hidden>خروج</button><a id="cloudProfile" href="./?account=profile" hidden>ملفي الشخصي</a><span id="cloudIdentity" role="status"></span></div></header>
 <main>
 <section id="home" class="panel book-cover">
  <div class="home-intro"><div class="book-label" dir="ltr">ENGLISH · ARABIC</div><div class="book-title" dir="ltr" aria-label="Collect English">Collect<strong>English</strong></div><div class="eyebrow">اختبار تكيفي تجريبي · A1–C2</div>
@@ -14,9 +14,7 @@
  <p>ابدأ بمستوى A2؛ وتتغير صعوبة المجموعة التالية وفق أدائك. من 12 إلى 24 سؤالًا فقط، في القواعد والمفردات والقراءة والاستماع.</p>
  <div class="levels" aria-label="المستويات"><span>A1</span><span>A2</span><span>B1</span><span>B2</span><span>C1</span><span>C2</span></div>
  <p class="qualification">تقدير تعليمي أولي، وليس شهادة دولية.</p></div>
- <div class="home-entry"><h2>ابدأ الاختبار</h2><p class="entry-intro">سجّل الدخول بحساب Google واكتب اسمك. بعد الانتهاء، احفظ النتيجة في ملفك الشخصي أو اطبع التقرير.</p>
- <label for="studentName">اسم الطالب (إجباري)</label><input id="studentName" autocomplete="name" maxlength="100" required placeholder="اكتب اسم الطالب" aria-describedby="nameNotice"><p class="note" id="nameNotice">الاسم الذي تكتبه يظهر في تقريرك وفي سجل النتائج لدى المدير عند حفظ المحاولة.</p><p id="startAccess" role="status" aria-live="polite">سجّل الدخول بحساب Google واكتب اسمك لبدء الاختبار.</p><button id="start" class="primary" disabled>ابدأ اختبارًا جديدًا</button> <button id="resume" hidden disabled>استكمال المحاولة</button>
- <p class="note" id="storageNotice" role="status"></p></div>
+ 
 </section>
 <section id="test" class="panel" hidden aria-labelledby="question">
  <div class="status"><span id="step"></span><span id="progressText" aria-live="polite"></span></div><progress id="progress" value="0" max="24"></progress>
@@ -49,6 +47,17 @@
  <div class="actions"><button id="exportPractice">تحميل الإجابات والتقييم للمراجعة مع المدرس</button><button id="backResult">العودة للنتيجة</button></div>
 </section>
 </main>
+<dialog id="entryDialog" class="entry-dialog" aria-labelledby="entryTitle">
+ <div class="dialog-brand" dir="ltr">Collect <strong>English</strong></div>
+ <div id="loginStep"><h2 id="entryTitle">تسجيل الدخول</h2><p>سجّل الدخول بحساب Google للمتابعة إلى اختبار تحديد المستوى.</p>
+ <button id="cloudLogin" class="google-login" hidden disabled><span class="google-mark" aria-hidden="true">G</span>الدخول بحساب Google</button>
+ <p id="loginStatus" role="status" aria-live="polite">جارٍ تجهيز تسجيل الدخول…</p><p class="privacy-copy">بالمتابعة، توافق على حفظ اسم الطالب الذي تكتبه وبيانات الحساب الموثّقة والإجابات ووقت الحفظ عند الضغط على حفظ النتيجة. يمكنك أنت ومدير الموقع الاطلاع عليها. لا تُرسل التسجيلات الصوتية أو الكتابة.</p></div>
+ <div id="nameStep" hidden><h2 id="nameTitle">اكتب اسم الطالب</h2><p>تم تسجيل الدخول بنجاح. اكتب اسمك كما تريد أن يظهر في سجل النتائج.</p>
+ <label for="studentName">اسم الطالب (إجباري)</label><input id="studentName" autocomplete="name" maxlength="100" required placeholder="اكتب اسم الطالب" aria-describedby="nameNotice"><p id="nameNotice" class="privacy-copy">سيظهر الاسم في تقريرك وفي سجل النتائج لدى المدير عند حفظ المحاولة.</p><p id="startAccess" role="status" aria-live="polite"></p>
+ <button id="start" class="primary" disabled>ابدأ اختبارًا جديدًا</button><button id="resume" hidden disabled>استكمال المحاولة</button>
+ <div class="dialog-links"><a href="./?account=profile">ملفي الشخصي</a><button id="entryLogout" type="button">تغيير الحساب</button></div></div>
+ <p class="note" id="storageNotice" role="status"></p>
+</dialog>
 <footer>Collect English · تقدير تعليمي غير معتمد · لا توجد رسوم أو خدمة تقييم مدفوعة</footer>
-<script src="bank-300-v2.js"></script><script src="adaptive-bank.js"></script><script src="adaptive-core.js"></script><script src="adaptive-app.js?v=20270101-collect-book"></script><script type="module" src="adaptive-account.js?v=20270101-collect-book"></script>
+<script src="bank-300-v2.js"></script><script src="adaptive-bank.js"></script><script src="adaptive-core.js"></script><script src="adaptive-app.js?v=20270101-entry-dialog"></script><script type="module" src="adaptive-account.js?v=20270101-entry-dialog"></script>
 </body></html>

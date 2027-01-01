@@ -42,3 +42,29 @@ footer{border-top:1px solid var(--line);padding:22px 12px}
 @media(max-width:720px){main{margin:20px auto}.book-cover{grid-template-columns:1fr;gap:24px;padding:25px}.book-title{font-size:clamp(2.4rem,10vw,3.6rem)}.home-entry{padding:20px}.book-label{margin-bottom:13px}}
 @media(max-width:360px){.book-cover{padding:18px}.levels span{min-width:34px}.home-entry{padding:14px}.book-title{font-size:2.25rem}}
 @media print{.panel{border:0;box-shadow:none}.report-head{border:1px solid #aaa}footer{display:none}}
+
+/* Standalone book cover; centered access dialog is shown after the welcome delay. */
+.book-cover{display:block;max-width:800px;margin-inline:auto;min-height:460px;padding:clamp(30px,7vw,66px)}
+.home-intro{max-width:620px;margin:auto;text-align:center}
+.book-label,.book-title{margin-inline:auto}
+.book-title{text-align:left;font-size:clamp(3rem,8vw,5.2rem)}
+#home .levels{max-width:470px;margin:24px auto}
+#home .qualification{margin:18px 0 0}
+.entry-dialog{width:min(calc(100% - 32px),440px);max-height:calc(100dvh - 32px);overflow:auto;margin:auto;padding:clamp(22px,5vw,34px);border:2px solid var(--navy);border-radius:3px;color:var(--ink);background:white;box-shadow:0 24px 80px #10253f48;text-align:right}
+.entry-dialog:not([open]){display:none}
+.entry-dialog::backdrop{background:rgba(20,38,63,.57)}
+.entry-dialog .dialog-brand{font-size:1.1rem;font-weight:850;letter-spacing:-.035em;border-bottom:3px solid var(--gold);padding-bottom:8px;text-align:left}
+.dialog-brand strong{color:var(--teal)}
+.entry-dialog h2{font-size:1.6rem;margin:20px 0 8px}
+.entry-dialog p{font-size:.93rem;color:var(--muted)}
+.entry-dialog input{width:100%;min-height:48px;border-radius:3px}
+.entry-dialog .google-login{width:100%;display:flex;align-items:center;justify-content:center;gap:10px;min-height:49px;color:#26374d;font-weight:700;border-color:#9eadc3}
+.google-login:hover:not(:disabled){background:#f1f5fa}
+.google-mark{font-weight:800;font-size:1.3rem;color:#1f4c92}
+.entry-dialog .privacy-copy{font-size:.79rem;line-height:1.65;color:var(--muted)}
+.entry-dialog #loginStatus:empty,.entry-dialog #startAccess:empty{display:none}
+.dialog-links{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-top:14px;font-size:.85rem}
+.dialog-links a{color:var(--teal)}
+.dialog-links button{border:none;padding:3px 0;color:var(--teal);min-height:36px;text-decoration:underline}
+@media(max-width:480px){.book-cover{min-height:0;padding:36px 22px}.book-title{font-size:clamp(3rem,13vw,4.3rem)}.entry-dialog{padding:22px}}
+@media print{.entry-dialog{display:none!important}}

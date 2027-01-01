@@ -6,12 +6,13 @@ const $=id=>document.getElementById(id),bridge=window.adaptiveBridge,model=makeA
 let user=null,ready=false,busy=false,auth,session=0,notice='';
 function status(s){$("cloudSaveStatus").textContent=s;}
 function refresh(){
- bridge.refreshAccess?.();
- if(!V3_CLOUD_ENABLED){$("cloudLogin").hidden=true;$("cloudLogout").hidden=true;$("cloudProfile").hidden=true;$("cloudSave").hidden=true;$("cloudIdentity").textContent='تسجيل الدخول مطلوب';status('النتيجة محفوظة على هذا الجهاز. حفظ نتائج الاختبار التكيفي في الحساب قيد التحقق.');return;}
+ if(!V3_CLOUD_ENABLED){bridge.refreshAccess?.();$("cloudLogin").hidden=true;$("cloudLogout").hidden=true;$("cloudProfile").hidden=true;$("cloudSave").hidden=true;$("cloudIdentity").textContent='تسجيل الدخول مطلوب';status('النتيجة محفوظة على هذا الجهاز. حفظ نتائج الاختبار التكيفي في الحساب قيد التحقق.');return;}
  $("cloudSave").hidden=false;
  const result=bridge.snapshot(),mine=!!(result?.receipt&&user&&result.receipt.uid===user.uid);
  $("cloudLogin").disabled=!ready;$("cloudLogin").hidden=!!user;$("cloudLogout").hidden=!user;$("cloudProfile").hidden=!user;
  $("cloudIdentity").textContent=user?user.name||'تم تسجيل الدخول':notice||'لم يتم تسجيل الدخول';
+ if($("loginStatus"))$("loginStatus").textContent=user?'':notice||(!ready?'جارٍ تجهيز تسجيل الدخول…':'');
+ bridge.refreshAccess?.();
  $("cloudSave").disabled=!ready||busy||!user||!result||mine&&result.receipt.saved||result.ownerUid!==user?.uid;
  if(busy)return;
  if(!result)return;
@@ -36,7 +37,7 @@ async function connect(){
   }catch{if(ticket!==session)return;notice='تعذّر التحقق من حساب Google.';await A.signOut(auth).catch(()=>{});ready=true;refresh();}
  });
  $("cloudLogin").onclick=async()=>{
-  if(!ready||user||!confirm('سجّل الدخول بحساب Google لحفظ نتائج الاختبار عند الضغط على حفظ. سيتم حفظ اسم الطالب الذي تكتبه، وبيانات حساب Google الموثّقة، والإجابات ووقت الحفظ. يمكن لك ومدير الموقع الاطلاع عليها. لا تُرسل التسجيلات الصوتية أو الكتابة. هل توافق؟'))return;
+  if(!ready||user)return;
   try{const provider=new A.GoogleAuthProvider();provider.setCustomParameters({prompt:'select_account'});await A.signInWithPopup(auth,provider);}
   catch{notice='لم يكتمل تسجيل الدخول. سجّل الدخول للمتابعة.';refresh();}
  };
