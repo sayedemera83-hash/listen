@@ -1,0 +1,2 @@
+# Collect English listening recordings
+Generated from the existing, unchanged test transcripts using [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M), open weights under Apache-2.0, with American and British synthetic voices. The manifest.json contains transcript and audio hashes, voice, speed, duration, and an independent Whisper ASR result. ASR passing is not a substitute for human listening review. No live inference, API key or paid service is required on the student website.
