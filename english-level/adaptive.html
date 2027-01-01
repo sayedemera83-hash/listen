@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="اختبار تكيفي تعليمي من A1 إلى C2، قصير وتدريجي مع تمارين المحادثة والكتابة.">
+<title>Collect English | الاختبار التكيفي</title><link rel="stylesheet" href="adaptive.css">
+</head>
+<body>
+<header><div class="brand"><b>CE</b><span>Collect English</span></div><a href="./">الاختبار السابق</a><a href="../">القراءة والاستماع</a></header>
+<main>
+<section id="home" class="panel">
+ <div class="eyebrow">اختبار تكيفي تجريبي · A1–C2</div>
+ <h1>اعرف مستواك، خطوة بخطوة</h1>
+ <p>ابدأ بمستوى A2؛ وتتغير صعوبة المجموعة التالية وفق أدائك. من 12 إلى 24 سؤالًا فقط، في القواعد والمفردات والقراءة والاستماع.</p>
+ <div class="levels" aria-label="المستويات"><span>A1</span><span>A2</span><span>B1</span><span>B2</span><span>C1</span><span>C2</span></div>
+ <p class="note">النتيجة تقدير تعليمي أولي، وليست شهادة دولية. يحفظ هذا الإصدار التجريبي التقدم والنتيجة على هذا المتصفح فقط. لحفظ نتائجك السابقة عبر Google استخدم الاختبار السابق.</p>
+ <label for="studentName">اسم الطالب (اختياري للتقرير)</label><input id="studentName" autocomplete="off" maxlength="100" placeholder="اسم الطالب"><p class="note">الاسم اختياري ويظل على جهازك.</p><button id="start" class="primary">ابدأ اختبارًا جديدًا</button> <button id="resume" hidden>استكمال المحاولة</button>
+ <p class="note" id="storageNotice" role="status"></p>
+</section>
+<section id="test" class="panel" hidden aria-labelledby="question">
+ <div class="status"><span id="step"></span><span id="progressText" aria-live="polite"></span></div><progress id="progress" value="0" max="24"></progress>
+ <div id="skill" class="eyebrow" dir="ltr"></div><p id="passage" class="passage" dir="ltr" hidden></p>
+ <div id="audioBox" class="sound" hidden><button id="listen" class="primary">استمع إلى المقطع</button> <button id="skipAudio">تخطي الصوت فقط</button><p id="audioStatus" role="status"></p></div>
+ <h2 id="question" dir="ltr" tabindex="-1"></h2>
+ <div id="choices" class="choices" dir="ltr" role="group" aria-label="Answer choices"></div>
+ <div class="actions"><button id="next" class="primary" disabled>التالي</button><button id="saveExit">حفظ وخروج</button></div>
+</section>
+<section id="result" class="panel" hidden>
+ <div class="report-head"><div><div class="eyebrow">COLLECT ENGLISH · EDUCATIONAL REPORT</div><h1>نتيجتك التقديرية</h1><p id="reportMeta"></p></div><strong id="resultLevel" class="level"></strong></div>
+ <p id="reportWarning" class="note"></p><h2>أداء كل مهارة</h2><div id="skillScores" class="scores"></div>
+ <h2>المجموعات التي اختبرتها</h2><div id="bandScores"></div>
+ <p class="note">لا تُقارن النسبة مباشرة بنتائج اختبار ثابت لأن صعوبة الأسئلة تتغير. مهارات المحادثة والكتابة منفصلة عن التقدير الموضوعي.</p>
+ <div class="actions"><button id="practice" class="primary">استكمل المحادثة والكتابة</button><button id="print">طباعة / حفظ PDF</button><button id="again">اختبار جديد</button></div>
+</section>
+<section id="production" class="panel" hidden>
+ <div class="eyebrow">تدريب مجاني · دون خدمة مدفوعة</div><h1>المحادثة والكتابة</h1>
+ <label for="taskLevel">مستوى المهمة</label> <select id="taskLevel" dir="ltr"><option>A1</option><option>A2</option><option>B1</option><option>B2</option><option>C1</option><option>C2</option></select> <button id="newTask">مهمة جديدة</button>
+ <h2>المحادثة</h2><p id="situation" class="passage" dir="ltr"></p><div id="turns"></div>
+ <button id="record">تسجيل صوتي محلي</button> <button id="stopRecord" disabled>إيقاف التسجيل</button><p id="recordStatus" role="status"></p><audio id="recorded" controls hidden></audio><a id="saveRecording" download hidden>حفظ التسجيل على جهازك</a>
+ <p class="note">استمع إلى تسجيلك وقارنه بالمعايير. لا يُرسل التسجيل إلى Firebase أو أي خادم من هذه الصفحة.</p>
+ <button id="transcribe" hidden>تفريغ صوتي اختياري</button><button id="stopTranscribe" hidden>إيقاف التفريغ</button>
+ <label for="transcript">نص إجابتك (اختياري)</label><textarea id="transcript" dir="ltr" lang="en" spellcheck="true" placeholder="Paste or type what you said."></textarea>
+ <div id="speakingMetrics" class="metrics" aria-live="polite"></div><div id="speakingRubric" class="rubric"></div><p id="speakingScore" role="status"></p>
+ <h2>الكتابة</h2><p id="writingPrompt" class="passage" dir="ltr"></p><label for="writing">إجابتك باللغة الإنجليزية</label>
+ <textarea id="writing" rows="7" dir="ltr" lang="en" spellcheck="true"></textarea><div id="writingMetrics" class="metrics" aria-live="polite"></div>
+ <p class="note">التدقيق الإملائي يعتمد على المتصفح. التحليل المحلي يقيس عدد الكلمات والتكرار والتنسيق فقط. لا يستطيع إثبات صحة القواعد أو النطق أو درجة CEFR.</p>
+ <div id="writingRubric" class="rubric"></div><p id="writingScore" role="status"></p>
+ <div class="actions"><button id="exportPractice">تحميل الإجابات والتقييم للمراجعة مع المدرس</button><button id="backResult">العودة للنتيجة</button></div>
+</section>
+</main>
+<footer>Collect English · تقدير تعليمي غير معتمد · لا توجد رسوم أو خدمة تقييم مدفوعة</footer>
+<script src="bank-300-v2.js"></script><script src="adaptive-bank.js"></script><script src="adaptive-core.js"></script><script src="adaptive-app.js"></script>
+</body></html>

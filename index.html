@@ -55,7 +55,7 @@ function speakFrom(i,sents){if(!window.speechSynthesis){alert('This browser cann
  speechSynthesis.speak(u)}
 function toggle(sents){if(!playing){playing=true;paused=false;speechSynthesis.cancel();setBtn();speakFrom(0,sents)}else if(!paused){paused=true;speechSynthesis.cancel();setBtn()}else{paused=false;setBtn();speakFrom(idx,sents)}}
 function list(){stop();document.title='Extended Reading – Listen';
- app.innerHTML='<h1>Extended Reading – Listen</h1><p class="sub">Collect English · 83 passages (B2–C1). Choose a passage, then press Play.</p><div class="grid">'+DATA.map(d=>'<a class="item" href="#r'+String(d.n).padStart(2,'0')+'"><b>'+String(d.n).padStart(2,'0')+'</b><span>'+d.t+'<small>'+d.g+'</small></span></a>').join('')+'</div>'}
+ app.innerHTML='<h1>Extended Reading – Listen</h1><p class="sub">Collect English · 83 passages (B2–C1). Choose a passage, then press Play.</p><p><a class="item" href="./english-level/"><b>EN</b><span>English Placement Test<small>اختبار تحديد المستوى A1–C2</small></span></a></p><div class="grid">'+DATA.map(d=>'<a class="item" href="#r'+String(d.n).padStart(2,'0')+'"><b>'+String(d.n).padStart(2,'0')+'</b><span>'+d.t+'<small>'+d.g+'</small></span></a>').join('')+'</div>'}
 function show(n){const d=DATA.find(x=>x.n===n);if(!d){list();return}stop();document.title=d.n+' · '+d.t+' – Listen';
  const sents=sentences(d.x);
  app.innerHTML='<a class="back" href="#">← All passages</a><div class="card"><div class="tag">Extended Reading (B2–C1) · '+d.g+'</div><h1>'+String(d.n).padStart(2,'0')+'. '+d.t+'</h1>'+
