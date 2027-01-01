@@ -42,10 +42,10 @@ h1,h2,h3,p{margin:0}h1{font-size:clamp(38px,6vw,64px);line-height:1.18;letter-sp
 .admin-filters{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}.admin-filters label{display:flex;flex-direction:column;gap:4px;min-width:130px;font-size:13px}.admin-filters select,.admin-filters input{min-height:40px;padding:6px;border:1px solid var(--line);border-radius:7px}
 </style>
 <link rel="stylesheet" href="account.css?v=20270101-collect-book">
-<link rel="stylesheet" href="display-settings.css?v=20270101-settings">
+<link rel="stylesheet" href="display-settings.css?v=20270101-home-nav">
 </head>
 <body>
-<header><div class="brand"><span dir="ltr" class="book-wordmark">Collect <strong>English</strong></span></div><span class="header-note">English Placement Test</span><nav id="access" hidden><button id="enter" class="secondary">الدخول بحساب Google</button><button id="historyBtn" class="secondary" hidden>ملفي الشخصي</button><button id="adminBtn" class="secondary" hidden>لوحة المدير</button><button type="button" class="secondary settings-trigger" data-settings-open>⚙ الإعدادات</button></nav></header>
+<header class="site-header" dir="ltr"><div class="brand"><span dir="ltr" class="book-wordmark">Collect <strong>English</strong></span></div><button type="button" class="secondary menu-toggle" data-nav-toggle aria-label="فتح القائمة" aria-expanded="false" aria-controls="access"><span aria-hidden="true">☰</span><span>القائمة</span></button><nav id="access" class="site-nav" data-nav-menu dir="rtl" aria-label="التنقل الرئيسي" hidden><a href="../">القراءة والاستماع</a><button type="button" class="secondary settings-trigger" data-settings-open>⚙ الإعدادات</button><button id="enter" class="secondary">الدخول بحساب Google</button><button id="historyBtn" class="secondary" hidden>ملفي الشخصي</button><button id="adminBtn" class="secondary" hidden>لوحة المدير</button></nav></header>
 <main>
 <div id="notice" role="status" hidden></div>
 <section class="screen" id="records">
@@ -412,7 +412,7 @@ window.testBridge={
  }
 };
 </script>
-<script src="display-settings.js?v=20270101-settings"></script><script type="module" src="./account-v4.js?v=20270101-settings"></script>
+<script src="display-settings.js?v=20270101-home-nav"></script><script type="module" src="./account-v4.js?v=20270101-home-nav"></script>
 </body>
 </html>
 

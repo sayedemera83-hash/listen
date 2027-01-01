@@ -20,4 +20,6 @@ const confirmLogout=$("cloudLogout")||$("leave");
 confirmLogout?.addEventListener("click",()=>{if(signedIn)close();});
 window.displaySettings={setSignedIn(value){signedIn=!!value;$("settingsAccount").hidden=!signedIn;if(!signedIn)resetConfirm();}};
 apply();
+const navToggle=document.querySelector("[data-nav-toggle]"),navMenu=document.querySelector("[data-nav-menu]");
+if(navToggle&&navMenu){function setMenu(open){navToggle.setAttribute("aria-expanded",String(open));navToggle.setAttribute("aria-label",open?"إغلاق القائمة":"فتح القائمة");navMenu.toggleAttribute("data-open",open);}navToggle.addEventListener("click",()=>setMenu(navToggle.getAttribute("aria-expanded")!=="true"));navMenu.addEventListener("click",e=>{if(e.target.closest("a,button"))setMenu(false);});document.addEventListener("click",e=>{if(!navMenu.contains(e.target)&&!navToggle.contains(e.target))setMenu(false);});document.addEventListener("keydown",e=>{if(e.key==="Escape"&&navToggle.getAttribute("aria-expanded")==="true"){setMenu(false);navToggle.focus();}});}
 })();

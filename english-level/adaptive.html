@@ -3,18 +3,18 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="اختبار تكيفي تعليمي من A1 إلى C2، قصير وتدريجي مع تمارين المحادثة والكتابة.">
-<title>Collect English | الاختبار التكيفي</title><link rel="stylesheet" href="adaptive.css?v=20270101-settings">
-<link rel="stylesheet" href="display-settings.css?v=20270101-settings">
+<title>Collect English | الاختبار التكيفي</title><link rel="stylesheet" href="adaptive.css?v=20270101-home-nav">
+<link rel="stylesheet" href="display-settings.css?v=20270101-home-nav">
 </head>
 <body>
-<header><div class="brand" aria-label="Collect English"><span>Collect <strong>English</strong></span></div><a href="../">القراءة والاستماع</a><div class="cloudNav"><button type="button" class="settings-trigger" data-settings-open aria-label="الإعدادات">⚙ الإعدادات</button><a id="cloudProfile" href="./?account=profile" hidden>ملفي الشخصي</a><span id="cloudIdentity" role="status"></span></div></header>
+<header class="site-header" dir="ltr"><div class="brand" aria-label="Collect English"><span>Collect <strong>English</strong></span></div><button type="button" class="menu-toggle" data-nav-toggle aria-label="فتح القائمة" aria-expanded="false" aria-controls="siteNav"><span aria-hidden="true">☰</span><span>القائمة</span></button><nav id="siteNav" class="cloudNav site-nav" data-nav-menu dir="rtl" aria-label="التنقل الرئيسي"><a href="../">القراءة والاستماع</a><button type="button" class="settings-trigger" data-settings-open aria-label="الإعدادات">⚙ الإعدادات</button><a id="cloudProfile" href="./?account=profile" hidden>ملفي الشخصي</a><span id="cloudIdentity" class="visually-hidden" role="status"></span></nav></header>
 <main>
 <section id="home" class="panel book-cover">
  <div class="home-intro"><div class="book-label" dir="ltr">ENGLISH · ARABIC</div><div class="book-title" dir="ltr" aria-label="Collect English">Collect<strong>English</strong></div><div class="eyebrow">اختبار تكيفي تجريبي · A1–C2</div>
  <h1>اعرف مستواك، خطوة بخطوة</h1>
  <p>ابدأ بمستوى A2؛ وتتغير صعوبة المجموعة التالية وفق أدائك. من 12 إلى 24 سؤالًا فقط، في القواعد والمفردات والقراءة والاستماع.</p>
  <div class="levels" aria-label="المستويات"><span>A1</span><span>A2</span><span>B1</span><span>B2</span><span>C1</span><span>C2</span></div>
- <p class="qualification">تقدير تعليمي أولي، وليس شهادة دولية.</p></div>
+ <p class="qualification">تقدير تعليمي أولي، وليس شهادة دولية.</p><div id="homeActions" class="home-actions" hidden><p id="homeWelcome" class="home-welcome" aria-live="polite"></p><div class="home-buttons"><button id="start" class="primary" disabled>ابدأ الاختبار</button><button id="resume" hidden disabled>استكمال المحاولة</button></div></div></div>
  
 </section>
 <section id="test" class="panel" hidden aria-labelledby="question">
@@ -55,7 +55,7 @@
  <p id="loginStatus" role="status" aria-live="polite">جارٍ تجهيز تسجيل الدخول…</p><p class="privacy-copy">بالمتابعة، توافق على حفظ اسم الطالب الذي تكتبه وبيانات الحساب الموثّقة والإجابات ووقت الحفظ عند الضغط على حفظ النتيجة. يمكنك أنت ومدير الموقع الاطلاع عليها. لا تُرسل التسجيلات الصوتية أو الكتابة.</p></div>
  <div id="nameStep" hidden><h2 id="nameTitle">اكتب اسم الطالب</h2><p>تم تسجيل الدخول بنجاح. اكتب اسمك كما تريد أن يظهر في سجل النتائج.</p>
  <label for="studentName">اسم الطالب (إجباري)</label><input id="studentName" autocomplete="name" maxlength="100" required placeholder="اكتب اسم الطالب" aria-describedby="nameNotice"><p id="nameNotice" class="privacy-copy">سيظهر الاسم في تقريرك وفي سجل النتائج لدى المدير عند حفظ المحاولة.</p><p id="startAccess" role="status" aria-live="polite"></p>
- <button id="start" class="primary" disabled>ابدأ اختبارًا جديدًا</button><button id="resume" hidden disabled>استكمال المحاولة</button>
+ <button id="confirmName" type="button" class="primary" disabled>تأكيد الاسم والمتابعة</button>
  <div class="dialog-links"><a href="./?account=profile">ملفي الشخصي</a></div></div>
  <div class="entry-settings"><button type="button" class="settings-trigger" data-settings-open>⚙ الإعدادات</button></div><p class="note" id="storageNotice" role="status"></p>
 </dialog>
@@ -71,5 +71,5 @@
  <div id="logoutConfirm" class="logout-confirm" hidden role="group" aria-labelledby="logoutQuestion"><h3 id="logoutQuestion">هل أنت متأكد من تسجيل الخروج؟</h3><p>ستبقى نتائجك المحفوظة في حسابك. قد تفقد المحاولة المحلية غير المحفوظة.</p><div class="settings-actions"><button id="cloudLogout" type="button" class="settings-danger" hidden>نعم، تسجيل الخروج</button><button id="logoutCancel" type="button">إلغاء</button></div></div></div>
  </dialog>
 <footer>Collect English · تقدير تعليمي غير معتمد · لا توجد رسوم أو خدمة تقييم مدفوعة</footer>
-<script src="display-settings.js?v=20270101-settings"></script><script src="bank-300-v2.js"></script><script src="adaptive-bank.js"></script><script src="adaptive-core.js"></script><script src="adaptive-app.js?v=20270101-settings"></script><script type="module" src="adaptive-account.js?v=20270101-settings"></script>
+<script src="display-settings.js?v=20270101-home-nav"></script><script src="bank-300-v2.js"></script><script src="adaptive-bank.js"></script><script src="adaptive-core.js"></script><script src="adaptive-app.js?v=20270101-home-nav"></script><script type="module" src="adaptive-account.js?v=20270101-home-nav"></script>
 </body></html>
