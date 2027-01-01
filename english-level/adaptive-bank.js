@@ -199,7 +199,7 @@ window.ADAPTIVE_EXTRA=[
   "explanation": "The speaker notes that convenience for one group creates hidden work for another.",
   "canDo": "C1 Listening",
   "audio": "At first glance, the automated booking system seems an obvious improvement. Customers can make appointments at any hour. What the report overlooks, though, is the extra time staff spend correcting incomplete forms. Unless that is included in the comparison, the apparent saving may simply be a transfer of work.",
-  "audioPath": null
+  "audioPath": "audio/kokoro/ad-c1-listening-1.mp3"
  },
  {
   "id": "ad-c1-listening-2",
@@ -216,7 +216,7 @@ window.ADAPTIVE_EXTRA=[
   "explanation": "The speaker supports further investigation, not immediate rollout.",
   "canDo": "C1 Listening",
   "audio": "The pilot participants performed better on several measures, which is encouraging. But they volunteered for the programme and the comparison group was quite different. I'd use these findings to design a larger trial, not to claim that the training alone caused the improvement.",
-  "audioPath": null
+  "audioPath": "audio/kokoro/ad-c1-listening-2.mp3"
  },
  {
   "id": "ad-c1-listening-3",
@@ -233,7 +233,7 @@ window.ADAPTIVE_EXTRA=[
   "explanation": "Reliability is now prioritised alongside speed.",
   "canDo": "C1 Listening",
   "audio": "For years we rewarded teams for delivering as quickly as possible. That seemed sensible, until we noticed how often rushed work required costly revisions. We haven't abandoned deadlines, but we now place much more weight on whether the result remains reliable after delivery.",
-  "audioPath": null
+  "audioPath": "audio/kokoro/ad-c1-listening-3.mp3"
  },
  {
   "id": "ad-c1-listening-4",
@@ -250,7 +250,7 @@ window.ADAPTIVE_EXTRA=[
   "explanation": "The speaker likes the goal but wants safeguards before implementation.",
   "canDo": "C1 Listening",
   "audio": "I welcome the idea of giving residents a stronger voice. My hesitation is about the mechanism. If participation depends on being free at a particular time, we may simply amplify the views of those who are already well represented. So yes, I'm in favour, provided the process offers several ways to take part.",
-  "audioPath": null
+  "audioPath": "audio/kokoro/ad-c1-listening-4.mp3"
  },
  {
   "id": "ad-c2-grammar-1",
@@ -451,7 +451,7 @@ window.ADAPTIVE_EXTRA=[
   "explanation": "The issue is what the comparison excludes, not arithmetic.",
   "canDo": "C2 Listening",
   "audio": "No one disputes that the two departments are being held to the same numerical target. My question is whether identical targets constitute a fair comparison when one department handles largely routine cases and the other inherits the most complicated ones. Formal consistency may, in this instance, conceal rather than resolve an underlying asymmetry.",
-  "audioPath": null
+  "audioPath": "audio/kokoro/ad-c2-listening-1.mp3"
  },
  {
   "id": "ad-c2-listening-2",
@@ -468,7 +468,7 @@ window.ADAPTIVE_EXTRA=[
   "explanation": "Changing the reporting format alone leaves the incentive unchanged.",
   "canDo": "C2 Listening",
   "audio": "Publishing a more elaborate set of figures could certainly improve transparency. But unless we reconsider the incentives that led people to prioritise a visible measure over an important but less visible outcome, we may simply induce them to optimise a more elaborate set of measures. The problem isn't merely one of reporting.",
-  "audioPath": null
+  "audioPath": "audio/kokoro/ad-c2-listening-2.mp3"
  },
  {
   "id": "ad-c2-listening-3",
@@ -485,7 +485,7 @@ window.ADAPTIVE_EXTRA=[
   "explanation": "Compatible evidence does not necessarily identify the cause.",
   "canDo": "C2 Listening",
   "audio": "Several of the observations are just what we would expect if the explanation were correct. That is a point in its favour, of course. Yet the same observations are also compatible with two rather different explanations. At this stage, our evidence narrows the possibilities without settling which of them accounts for the result.",
-  "audioPath": null
+  "audioPath": "audio/kokoro/ad-c2-listening-3.mp3"
  },
  {
   "id": "ad-c2-listening-4",
@@ -502,7 +502,7 @@ window.ADAPTIVE_EXTRA=[
   "explanation": "The agreed statement may mask incompatible interpretations.",
   "canDo": "C2 Listening",
   "audio": "After a lengthy discussion, the group drafted a statement that everyone could endorse. On one level, that's a considerable achievement. I would hesitate, though, to describe it as the resolution of every underlying disagreement. Sometimes a phrase works precisely because each participant hears in it what they were hoping to hear.",
-  "audioPath": null
+  "audioPath": "audio/kokoro/ad-c2-listening-4.mp3"
  }
 ];
 window.ADAPTIVE_TASKS={
