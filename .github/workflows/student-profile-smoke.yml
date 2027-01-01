@@ -1,0 +1,37 @@
+name: Verify student profile persistence and full exam
+on:
+  push:
+    branches: [student-profile-persistence-test-20270101]
+permissions:
+  contents: read
+jobs:
+  npm-and-rules:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: english-level
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - run: npm install
+      - run: npm test
+      - run: npm run test:rules
+  browser-exams:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: english-level
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm install --no-save playwright
+      - run: npx playwright install --with-deps chromium
+      - run: node tests/browser-full-exam.mjs
