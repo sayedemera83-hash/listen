@@ -109,7 +109,8 @@ jobs:
         working-directory: english-level
         run: |
           python <<'PY'
-          import json,re,pathlib
+          import json,re,pathlib,subprocess
+          import numpy as np
           from faster_whisper import WhisperModel
           from num2words import num2words
           rows=json.load(open('/tmp/kokoro-rendered.json'))
@@ -127,7 +128,9 @@ jobs:
               return dp[-1]
           failures=[]
           for p in rows:
-              segments,_=model.transcribe(p['filename'],language='en',beam_size=5,condition_on_previous_text=False)
+              pcm=subprocess.check_output(['ffmpeg','-v','error','-i',p['filename'],'-f','f32le','-ac','1','-ar','16000','-'])
+              samples=np.frombuffer(pcm,dtype=np.float32).copy()
+              segments,_=model.transcribe(samples,language='en',beam_size=5,condition_on_previous_text=False)
               heard=' '.join(s.text.strip() for s in segments)
               a,b=normalize(p['text']),normalize(heard)
               wer=distance(a,b)/max(len(a),1)
