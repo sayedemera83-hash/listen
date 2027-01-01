@@ -1,0 +1,43 @@
+name: Placement test verification
+on:
+  push:
+    branches: [main]
+    paths:
+      - "english-level/**"
+      - ".github/workflows/placement-tests.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: placement-tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: english-level
+    env:
+      CI: "true"
+      FIREBASE_CLI_DISABLE_ANALYTICS: "true"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      - name: Install test dependencies
+        run: npm install --no-audit --no-fund
+      - name: Test Firestore rules against isolated demo project
+        run: npm run test:rules
+      - name: Test scoring, question bank and user interface
+        run: npm test
