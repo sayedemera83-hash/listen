@@ -1,0 +1,190 @@
+name: Build and verify Kokoro listening audio
+on:
+  push:
+    branches: [kokoro-audio-build-20270101]
+permissions:
+  contents: write
+jobs:
+  build:
+    if: github.repository == 'sayedemera83-hash/listen'
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    env:
+      BASE_SHA: 9b6d42abeb7c32a10433092d6410d7632f8808b5
+      OMP_NUM_THREADS: '2'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install build-only dependencies
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq espeak-ng ffmpeg
+          python -m pip install --disable-pip-version-check --index-url https://download.pytorch.org/whl/cpu torch==2.7.1
+          python -m pip install --disable-pip-version-check kokoro==0.9.4 soundfile numpy faster-whisper==1.2.1 num2words
+      - name: Read unchanged listening scripts
+        working-directory: english-level
+        run: |
+          node --input-type=module <<'JS'
+          import fs from "node:fs";
+          import vm from "node:vm";
+          import crypto from "node:crypto";
+          const levels=["A1","A2","B1","B2","C1","C2"];
+          const banks=()=>["bank-300-v2.js","adaptive-bank.js"].map(f=>fs.readFileSync(f,"utf8"));
+          const load=([a,b])=>vm.runInNewContext(a+"\n"+b+"\n[...QUESTION_BANK,...window.ADAPTIVE_EXTRA]",{window:{}});
+          const old=banks(), all=load(old);
+          const items=all.filter(q=>q.skill==="Listening"&&levels.includes(q.level));
+          if(items.length!==68||new Set(items.map(q=>q.id)).size!==68)throw Error("Unexpected listening scope");
+          if(levels.map(l=>items.filter(q=>q.level===l).length).join(",")!=="15,15,15,15,4,4")throw Error("Unexpected counts");
+          const speeds={A1:.85,A2:.9,B1:.95,B2:1,C1:1,C2:1.02};
+          const voices=["af_heart","bm_george","bf_emma","am_michael"];
+          const plan=items.map((q,i)=>({id:q.id,level:q.level,text:q.audio,filename:"audio/kokoro/"+q.id+".mp3",voice:voices[i%voices.length],speed:speeds[q.level],transcriptSha256:crypto.createHash("sha256").update(q.audio).digest("hex")}));
+          let [base,extra]=old;
+          for(let i=0;i<items.length;i++){
+            const q=items[i], next=plan[i].filename;
+            if(q.audioPath){
+              const key=JSON.stringify(q.audioPath);
+              if(!base.includes(key))throw Error("Missing old audio path "+q.id);
+              base=base.split(key).join(JSON.stringify(next));
+            }else{
+              const key='"audio": '+JSON.stringify(q.audio)+',\n  "audioPath": null';
+              if(extra.split(key).length!==2)throw Error("Non-unique extra audio "+q.id);
+              extra=extra.replace(key,'"audio": '+JSON.stringify(q.audio)+',\n  "audioPath": '+JSON.stringify(next));
+            }
+          }
+          const after=load([base,extra]);
+          const strip=q=>{const {audioPath,...rest}=q;return rest;};
+          if(JSON.stringify(all.map(strip))!==JSON.stringify(after.map(strip)))throw Error("Content integrity failed");
+          for(const p of plan)if(after.find(q=>q.id===p.id).audioPath!==p.filename)throw Error("Path mismatch "+p.id);
+          fs.writeFileSync("bank-300-v2.js",base);
+          fs.writeFileSync("adaptive-bank.js",extra);
+          fs.writeFileSync("/tmp/kokoro-items.json",JSON.stringify(plan));
+          console.log("VERIFIED: 68 original transcripts and all question fields preserved.");
+          JS
+      - name: Generate and validate normalized MP3 recordings
+        working-directory: english-level
+        run: |
+          python <<'PY'
+          import json, pathlib, subprocess, hashlib, tempfile
+          import numpy as np
+          import soundfile as sf
+          import torch
+          from kokoro import KPipeline
+          torch.set_num_threads(2)
+          items=json.load(open('/tmp/kokoro-items.json'))
+          pipelines={}
+          manifest=[]
+          for i,p in enumerate(items,1):
+              lang=p['voice'][0]
+              if lang not in pipelines: pipelines[lang]=KPipeline(lang_code=lang,device='cpu',repo_id='hexgrad/Kokoro-82M')
+              segments=[]
+              for _,_,audio in pipelines[lang](p['text'],voice=p['voice'],speed=p['speed'],split_pattern=r'\n+'):
+                  if audio is not None:
+                      a=np.asarray(audio,dtype=np.float32).reshape(-1)
+                      if len(a)==0 or not np.isfinite(a).all(): raise RuntimeError('Invalid wave '+p['id'])
+                      segments.append(a)
+              if not segments: raise RuntimeError('Missing audio '+p['id'])
+              wave=np.concatenate([np.zeros(3600,dtype=np.float32)]+[part for s in segments for part in (s,np.zeros(4320,dtype=np.float32))]+[np.zeros(2000,dtype=np.float32)])
+              if len(wave)<24000 or np.max(np.abs(wave))<0.02: raise RuntimeError('Silent/short audio '+p['id'])
+              output=pathlib.Path(p['filename']);output.parent.mkdir(parents=True,exist_ok=True)
+              with tempfile.TemporaryDirectory() as tmp:
+                  wav=pathlib.Path(tmp)/'speech.wav'
+                  sf.write(wav,wave,24000)
+                  subprocess.run(['ffmpeg','-hide_banner','-loglevel','error','-y','-i',str(wav),'-af','loudnorm=I=-18:TP=-1.5:LRA=7','-ar','24000','-ac','1','-c:a','libmp3lame','-b:a','96k',str(output)],check=True)
+              subprocess.run(['ffmpeg','-v','error','-i',str(output),'-f','null','-'],check=True)
+              duration=float(subprocess.check_output(['ffprobe','-v','error','-show_entries','format=duration','-of','default=noprint_wrappers=1:nokey=1',str(output)]))
+              if not 1<duration<100: raise RuntimeError('Invalid duration '+p['id'])
+              p['durationSeconds']=round(duration,3);p['audioSha256']=hashlib.sha256(output.read_bytes()).hexdigest()
+              print(f"{i}/68 {p['id']} {p['voice']} {duration:.2f}s",flush=True)
+              manifest.append(p)
+          pathlib.Path('/tmp/kokoro-rendered.json').write_text(json.dumps(manifest))
+          PY
+      - name: Independent automatic speech recognition check
+        working-directory: english-level
+        run: |
+          python <<'PY'
+          import json,re,pathlib
+          from faster_whisper import WhisperModel
+          from num2words import num2words
+          rows=json.load(open('/tmp/kokoro-rendered.json'))
+          model=WhisperModel("base.en",device="cpu",compute_type="int8",cpu_threads=2)
+          def normalize(text):
+              text=text.lower().replace("’","'").replace("o'clock","oclock")
+              text=re.sub(r'\b\d+\b',lambda m:num2words(int(m.group())).replace('-',' '),text)
+              return re.findall(r"[a-z]+",text.replace("'",""))
+          def distance(a,b):
+              dp=list(range(len(b)+1))
+              for i,x in enumerate(a,1):
+                  row=[i]
+                  for j,y in enumerate(b,1):row.append(min(row[-1]+1,dp[j]+1,dp[j-1]+(x!=y)))
+                  dp=row
+              return dp[-1]
+          failures=[]
+          for p in rows:
+              segments,_=model.transcribe(p['filename'],language='en',beam_size=5,condition_on_previous_text=False)
+              heard=' '.join(s.text.strip() for s in segments)
+              a,b=normalize(p['text']),normalize(heard)
+              wer=distance(a,b)/max(len(a),1)
+              p['asrText']=heard;p['asrWordErrorRate']=round(wer,4)
+              print(f"{p['id']}: WER {wer:.1%} | {heard}",flush=True)
+              if not b or wer>.25:failures.append(p['id'])
+          pathlib.Path('audio/kokoro/manifest.json').write_text(json.dumps(rows,indent=2,ensure_ascii=False)+'\n')
+          if failures: raise RuntimeError('Needs listening review: '+', '.join(failures))
+          print('All 68 passed automatic recognition threshold (not human listening proof).')
+          PY
+      - name: Add regression test and run npm tests
+        working-directory: english-level
+        run: |
+          cat > tests/kokoro-audio.test.mjs <<'JS'
+          import assert from "node:assert/strict";
+          import fs from "node:fs";
+          import vm from "node:vm";
+          import crypto from "node:crypto";
+          const read=f=>fs.readFileSync(new URL("../"+f,import.meta.url));
+          const hash=b=>crypto.createHash("sha256").update(b).digest("hex");
+          const ctx=vm.createContext({window:{}});
+          const pool=vm.runInContext(read("bank-300-v2.js").toString()+"\n"+read("adaptive-bank.js").toString()+"\n[...QUESTION_BANK,...window.ADAPTIVE_EXTRA]",ctx).filter(q=>q.skill==="Listening"&&["A1","A2","B1","B2","C1","C2"].includes(q.level));
+          const manifest=JSON.parse(read("audio/kokoro/manifest.json"));
+          assert.equal(pool.length,68);assert.equal(manifest.length,68);
+          assert.equal(new Set(manifest.map(x=>x.id)).size,68);
+          for(const q of pool){
+            const p=manifest.find(x=>x.id===q.id);assert.ok(p,q.id);
+            assert.equal(q.audioPath,p.filename);
+            assert.equal(p.filename,"audio/kokoro/"+q.id+".mp3");
+            assert.equal(q.level,p.level);assert.equal(hash(q.audio),p.transcriptSha256);
+            const bytes=read(p.filename);assert.ok(bytes.length>1000);assert.equal(hash(bytes),p.audioSha256);
+            assert.ok(p.durationSeconds>1&&p.durationSeconds<100);
+            assert.ok(p.asrWordErrorRate<=.25);
+          }
+          console.log("PASS: 68 listening files verified against unchanged transcript hashes.");
+          JS
+          node --input-type=module <<'JS'
+          import fs from "node:fs";
+          const p=JSON.parse(fs.readFileSync("package.json"));
+          p.scripts.test+=" && node tests/kokoro-audio.test.mjs";
+          fs.writeFileSync("package.json",JSON.stringify(p,null,2)+"\n");
+          JS
+          cat > audio/kokoro/README.md <<'EOF'
+          # Collect English listening recordings
+          Generated from the existing, unchanged test transcripts using [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M), open weights under Apache-2.0, with American and British synthetic voices. The manifest.json contains transcript and audio hashes, voice, speed, duration, and an independent Whisper ASR result. ASR passing is not a substitute for human listening review. No live inference, API key or paid service is required on the student website.
+          EOF
+          npm install
+          npm test
+      - name: Create tested candidate without temporary workflow
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add english-level
+          git rm --cached .github/workflows/kokoro-audio-build-20270101.yml
+          git diff --cached --name-only "$BASE_SHA" | tee /tmp/kokoro-changed.txt
+          if grep -v '^english-level/' /tmp/kokoro-changed.txt; then echo 'Outside scope'; exit 1; fi
+          tree=$(git write-tree)
+          candidate=$(printf '%s\n' 'Replace adaptive listening recordings with verified open-model Kokoro audio' | git commit-tree "$tree" -p "$BASE_SHA")
+          git push origin "$candidate:refs/heads/kokoro-audio-candidate-20270101"
+          echo "CANDIDATE_SHA=$candidate"
