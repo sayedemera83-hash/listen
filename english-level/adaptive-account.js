@@ -25,8 +25,8 @@ window.adaptiveCloud={uid:()=>user?.uid||null,refresh};
 async function connect(){
  const [I,A,F]=await Promise.all(['app','auth','firestore'].map(x=>import('./vendor/firebase-'+x+'.js')));
  const firebase=I.initializeApp(config),db=F.getFirestore(firebase);
- auth=A.initializeAuth?A.initializeAuth(firebase,{persistence:[A.browserSessionPersistence,A.inMemoryPersistence],popupRedirectResolver:A.browserPopupRedirectResolver}):A.getAuth(firebase);
- if(!A.initializeAuth)await A.setPersistence(auth,A.browserSessionPersistence);
+ auth=A.initializeAuth?A.initializeAuth(firebase,{persistence:[A.browserLocalPersistence,A.inMemoryPersistence],popupRedirectResolver:A.browserPopupRedirectResolver}):A.getAuth(firebase);
+ if(!A.initializeAuth)await A.setPersistence(auth,A.browserLocalPersistence);
  const coll=F.collection(db,'placementAttempts');
  A.onAuthStateChanged(auth,async account=>{
   const ticket=++session;ready=false;user=null;busy=false;refresh();
