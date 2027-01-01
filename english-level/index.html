@@ -42,9 +42,10 @@ h1,h2,h3,p{margin:0}h1{font-size:clamp(38px,6vw,64px);line-height:1.18;letter-sp
 .admin-filters{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}.admin-filters label{display:flex;flex-direction:column;gap:4px;min-width:130px;font-size:13px}.admin-filters select,.admin-filters input{min-height:40px;padding:6px;border:1px solid var(--line);border-radius:7px}
 </style>
 <link rel="stylesheet" href="account.css?v=20270101-collect-book">
+<link rel="stylesheet" href="display-settings.css?v=20270101-settings">
 </head>
 <body>
-<header><div class="brand"><span dir="ltr" class="book-wordmark">Collect <strong>English</strong></span></div><span class="header-note">English Placement Test</span><nav id="access" hidden><button id="enter" class="secondary">الدخول بحساب Google</button><button id="historyBtn" class="secondary" hidden>ملفي الشخصي</button><button id="adminBtn" class="secondary" hidden>لوحة المدير</button><button id="leave" class="secondary" hidden>خروج</button></nav></header>
+<header><div class="brand"><span dir="ltr" class="book-wordmark">Collect <strong>English</strong></span></div><span class="header-note">English Placement Test</span><nav id="access" hidden><button id="enter" class="secondary">الدخول بحساب Google</button><button id="historyBtn" class="secondary" hidden>ملفي الشخصي</button><button id="adminBtn" class="secondary" hidden>لوحة المدير</button><button type="button" class="secondary settings-trigger" data-settings-open>⚙ الإعدادات</button></nav></header>
 <main>
 <div id="notice" role="status" hidden></div>
 <section class="screen" id="records">
@@ -88,7 +89,17 @@ h1,h2,h3,p{margin:0}h1{font-size:clamp(38px,6vw,64px);line-height:1.18;letter-sp
 <div class="panel practice-panel"><h3>مهمة الكتابة</h3><div id="writingPrompt" class="english-task"></div><label for="writingResponse" style="display:block;font-weight:bold;margin:12px 0 6px">اكتب إجابتك هنا بالإنجليزية</label><textarea id="writingResponse" class="writing-box" placeholder="Write your answer in English…" lang="en" spellcheck="false" maxlength="10000"></textarea><div class="word-line"><span id="wordCount" aria-live="polite">0 كلمة</span><span id="wordTarget"></span></div><p class="privacy-note">تُحسب الكلمات تلقائيًا. النص يبقى في هذه الصفحة ولا يُرسل إلى الموقع؛ يمكنك نسخه قبل المغادرة.</p></div>
 <div class="panel practice-panel"><h3>راجع إجابتك وقيّمها</h3><p class="rubric-note">اقرأ ما كتبت واختر مدى تحقق كل معيار. عدد الكلمات يحسب تلقائيًا، أما جودة اللغة فتعتمد على تقييمك الذاتي أو تقييم معلّم.</p><div id="writingRubric"></div><div class="practice-footer"><button class="primary" id="scoreWriting">اعرض تقييمي الذاتي</button><button class="secondary" id="newWritingTask">مهمة جديدة</button><button class="secondary" id="backWriting">عودة</button></div><p class="practice-error" id="writingError" aria-live="polite"></p><div class="self-result hidden" id="writingFeedback" aria-live="polite"></div></div></div>
 </section>
-</main><footer>اعرف مستواك · اختبار تعليمي مستقل مستوحى من CEFR</footer>
+</main><dialog id="settingsDialog" class="settings-dialog" aria-labelledby="settingsTitle">
+ <div class="settings-head"><h2 id="settingsTitle">الإعدادات</h2><button type="button" id="settingsClose" class="settings-close" aria-label="إغلاق الإعدادات">×</button></div>
+ <div class="settings-fields"><label for="settingTheme">المظهر</label><select id="settingTheme"><option value="light">فاتح (أبيض)</option><option value="dark">داكن (أسود)</option></select>
+ <label for="settingSize">حجم الخط</label><select id="settingSize"><option value="small">صغير</option><option value="normal">متوسط</option><option value="large">كبير</option></select>
+ <label for="settingWeight">سمك الخط</label><select id="settingWeight"><option value="regular">عادي</option><option value="medium">متوسط</option><option value="bold">عريض</option></select>
+ <label for="settingSpacing">تباعد السطور</label><select id="settingSpacing"><option value="normal">عادي</option><option value="wide">مريح للقراءة</option></select></div>
+ <div class="settings-preview">Collect English · اقرأ واختبر مستواك</div>
+ <button id="settingsReset" type="button" class="settings-reset">استعادة الإعدادات الافتراضية</button>
+ <div class="settings-account" id="settingsAccount" hidden><button type="button" id="settingsLogout" class="settings-logout">تسجيل الخروج</button>
+ <div id="logoutConfirm" class="logout-confirm" hidden role="group" aria-labelledby="logoutQuestion"><h3 id="logoutQuestion">هل أنت متأكد من تسجيل الخروج؟</h3><p>ستبقى نتائجك المحفوظة في حسابك. قد تفقد المحاولة المحلية غير المحفوظة.</p><div class="settings-actions"><button id="leave" type="button" class="settings-danger" hidden>نعم، تسجيل الخروج</button><button id="logoutCancel" type="button">إلغاء</button></div></div></div>
+ </dialog><footer>اعرف مستواك · اختبار تعليمي مستقل مستوحى من CEFR</footer>
 <script src="./bank-300-v2.js"></script>
 <script src="./adaptive-bank.js"></script>
 <script src="./adaptive-core.js"></script>
@@ -401,7 +412,7 @@ window.testBridge={
  }
 };
 </script>
-<script type="module" src="./account-v4.js?v=20270101-collect-book"></script>
+<script src="display-settings.js?v=20270101-settings"></script><script type="module" src="./account-v4.js?v=20270101-settings"></script>
 </body>
 </html>
 

@@ -1,0 +1,53 @@
+/* Display preferences — shared Collect English identity. */
+:root{--settings-surface:#fff;--settings-ink:#1d3659;--settings-muted:#52647d;--settings-border:#cbd6e5;--settings-soft:#eef3fa;--settings-accent:#1f4c92;--settings-gold:#eeb12c;--settings-danger:#a52a31;--settings-size:1;--settings-weight:400;--settings-leading:1.65}
+:root[data-size="small"]{font-size:14px;--settings-size:.875}
+:root[data-size="large"]{font-size:19px;--settings-size:1.1875}
+:root[data-weight="medium"]{--settings-weight:500}
+:root[data-weight="bold"]{--settings-weight:650}
+:root[data-spacing="wide"]{--settings-leading:1.95}
+body{font-size:calc(16px * var(--settings-size));font-weight:var(--settings-weight);line-height:var(--settings-leading)}
+:root[data-weight="medium"] :is(p,td,li,button,input,select,textarea){font-weight:500}
+:root[data-weight="bold"] :is(p,td,li,button,input,select,textarea){font-weight:650}
+:root[data-spacing="wide"] :is(p,.passage,.choices button,.choice,table,textarea){line-height:1.95}
+:root:not([data-size="normal"]) #records :is(td,th,input,select){font-size:calc(14px * var(--settings-size))}
+.settings-trigger{display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap;min-height:40px;cursor:pointer}
+.entry-settings{margin-top:13px;text-align:center}
+.entry-settings .settings-trigger{border:0;background:transparent;color:var(--settings-accent);padding:5px 10px;font-size:.85rem}
+.settings-dialog{box-sizing:border-box;width:min(calc(100% - 30px),460px);max-height:calc(100dvh - 30px);overflow:auto;margin:auto;padding:24px;border:1px solid var(--settings-border);border-top:4px solid var(--settings-gold);border-radius:12px;color:var(--settings-ink);background:var(--settings-surface);box-shadow:0 24px 80px #0004;text-align:right;line-height:var(--settings-leading);font-size:1rem}
+.settings-dialog:not([open]){display:none}
+.settings-dialog::backdrop{background:#15273e91}
+.settings-head{display:flex;justify-content:space-between;align-items:center;gap:12px;border-bottom:1px solid var(--settings-border);padding-bottom:12px;margin-bottom:18px}
+.settings-head h2{margin:0;font-size:1.45rem}
+.settings-dialog button,.settings-dialog select{font:inherit;color:var(--settings-ink);background:var(--settings-surface);border:1px solid var(--settings-border);padding:9px 12px;border-radius:6px;min-height:44px;cursor:pointer}
+.settings-dialog .settings-close{min-width:42px;font-size:1.45rem;padding:0}
+.settings-fields{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:12px;align-items:center}
+.settings-fields label{margin:0;font-weight:600}
+.settings-fields select{width:100%;min-width:0}
+.settings-preview{margin-top:18px;padding:12px;background:var(--settings-soft);border-radius:6px;text-align:center;font-weight:var(--settings-weight);line-height:var(--settings-leading)}
+.settings-dialog .settings-reset{width:100%;margin-top:12px;color:var(--settings-accent)}
+.settings-account{border-top:1px solid var(--settings-border);margin-top:20px;padding-top:16px}
+.settings-dialog .settings-logout{width:100%;border-color:var(--settings-danger);color:var(--settings-danger);font-weight:650}
+.logout-confirm{padding:12px;background:var(--settings-soft);border-radius:6px}
+.logout-confirm h3{font-size:1rem;margin:0 0 4px}
+.logout-confirm p{font-size:.86rem;margin:0 0 12px;color:var(--settings-muted)}
+.settings-actions{display:flex;gap:8px;flex-wrap:wrap}
+.settings-dialog .settings-danger{background:var(--settings-danger);border-color:var(--settings-danger);color:#fff;flex:1}
+.settings-dialog :focus-visible{outline:3px solid var(--settings-gold);outline-offset:2px}
+:root[data-theme="dark"]{color-scheme:dark;--settings-surface:#171c25;--settings-ink:#edf2fa;--settings-muted:#b4c2d6;--settings-border:#414c5d;--settings-soft:#242d3a;--settings-accent:#a8caff;--settings-danger:#f18a91;--ink:#edf2fa;--navy:#b4ccf4;--teal:#a2c5ff;--muted:#b4c2d6;--bg:#10141c;--line:#414c5d;--white:#171c25;--teal-light:#242d3a}
+:root[data-theme="dark"] body{background:var(--bg);color:var(--ink)}
+:root[data-theme="dark"] :is(header,.panel,.book-cover,.entry-dialog,#privacy,.profile-head,.profile-box){background:var(--settings-surface);color:var(--ink);border-color:var(--line)}
+:root[data-theme="dark"] header{border-bottom-color:var(--settings-gold)}
+:root[data-theme="dark"] :is(.note,.metrics,.passage,.sound,.levels span,.book-label,.audio-panel,.notice,#notice,#saved,#recordsNote,.profile-metrics>div,#records tbody tr:nth-child(even)){background:var(--settings-soft);color:var(--settings-ink);border-color:var(--line)}
+:root[data-theme="dark"] .levels span:nth-child(n+5){background:#362f1f;color:#ffe0a0;border-color:#9c7a38}
+:root[data-theme="dark"] :is(button,select,input,textarea,.secondary,.choice,#records input,#records select,#records textarea){background:#202936;color:var(--ink);border-color:var(--line)}
+:root[data-theme="dark"] :is(button.primary,#enter,#adminBtn){background:#2a5795;border-color:#6f9dda;color:#fff}
+:root[data-theme="dark"] .entry-dialog .google-login{background:#202936;color:var(--ink)}
+:root[data-theme="dark"] .google-mark{color:var(--teal)}
+:root[data-theme="dark"] .entry-dialog .google-login:hover:not(:disabled),:root[data-theme="dark"] .choice:hover,:root[data-theme="dark"] .choices button.selected,:root[data-theme="dark"] .choice.selected{background:#304766;color:var(--ink);border-color:var(--teal)}
+:root[data-theme="dark"] :is(.report-head,.result-head,#records th){background:#233b5d;color:#fff}
+:root[data-theme="dark"] .level{color:#17243b}
+:root[data-theme="dark"] .settings-dialog .settings-danger{color:#141921;background:var(--settings-danger)}
+:root[data-theme="dark"] .settings-dialog .settings-logout{color:var(--settings-danger);background:transparent}
+:root[data-theme="dark"] .settings-dialog .settings-reset{color:var(--settings-accent)}
+@media(max-width:480px){.settings-dialog{padding:18px}.settings-fields{gap:10px}.settings-actions button{flex:1 1 auto}}
+@media print{.settings-dialog,.settings-trigger,.entry-settings{display:none!important}:root[data-theme="dark"] body,:root[data-theme="dark"] .panel,:root[data-theme="dark"] .report-head,:root[data-theme="dark"] .result-head{background:white!important;color:#111!important}:root[data-theme="dark"] :is(.note,.metrics,.report-head .eyebrow,.level,.score,.band){background:white!important;color:#111!important}}

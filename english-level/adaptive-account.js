@@ -9,7 +9,7 @@ function refresh(){
  if(!V3_CLOUD_ENABLED){bridge.refreshAccess?.();$("cloudLogin").hidden=true;$("cloudLogout").hidden=true;$("cloudProfile").hidden=true;$("cloudSave").hidden=true;$("cloudIdentity").textContent='تسجيل الدخول مطلوب';status('النتيجة محفوظة على هذا الجهاز. حفظ نتائج الاختبار التكيفي في الحساب قيد التحقق.');return;}
  $("cloudSave").hidden=false;
  const result=bridge.snapshot(),mine=!!(result?.receipt&&user&&result.receipt.uid===user.uid);
- $("cloudLogin").disabled=!ready;$("cloudLogin").hidden=!!user;$("cloudLogout").hidden=!user;$("cloudProfile").hidden=!user;
+ $("cloudLogin").disabled=!ready;$("cloudLogin").hidden=!!user;$("cloudLogout").hidden=!user;$("cloudProfile").hidden=!user;window.displaySettings?.setSignedIn(!!user);
  $("cloudIdentity").textContent=user?user.name||'تم تسجيل الدخول':notice||'لم يتم تسجيل الدخول';
  if($("loginStatus"))$("loginStatus").textContent=user?'':notice||(!ready?'جارٍ تجهيز تسجيل الدخول…':'');
  bridge.refreshAccess?.();
@@ -41,7 +41,7 @@ async function connect(){
   try{const provider=new A.GoogleAuthProvider();provider.setCustomParameters({prompt:'select_account'});await A.signInWithPopup(auth,provider);}
   catch{notice='لم يكتمل تسجيل الدخول. سجّل الدخول للمتابعة.';refresh();}
  };
- $("cloudLogout").onclick=async()=>{if(!confirm('تسجيل الخروج سيزيل المحاولة المرتبطة بهذا الحساب من هذا المتصفح. النتائج المحفوظة في حسابك ستظل موجودة.'))return;try{await A.signOut(auth);}catch{notice='تعذّر تسجيل الخروج؛ حاول مرة أخرى.';refresh();}};
+ $("cloudLogout").onclick=async()=>{try{await A.signOut(auth);}catch{notice='تعذّر تسجيل الخروج؛ حاول مرة أخرى.';refresh();}};
  $("cloudSave").onclick=async()=>{
   const snapshot=bridge.snapshot(),mine=user,ticket=session;if(!ready||busy||!snapshot||!mine||snapshot.ownerUid!==mine.uid||typeof snapshot.name!=='string'||!snapshot.name.trim()||snapshot.name.trim().length>100)return;
   let receipt,answers;

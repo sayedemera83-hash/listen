@@ -3,10 +3,11 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="اختبار تكيفي تعليمي من A1 إلى C2، قصير وتدريجي مع تمارين المحادثة والكتابة.">
-<title>Collect English | الاختبار التكيفي</title><link rel="stylesheet" href="adaptive.css?v=20270101-entry-dialog">
+<title>Collect English | الاختبار التكيفي</title><link rel="stylesheet" href="adaptive.css?v=20270101-settings">
+<link rel="stylesheet" href="display-settings.css?v=20270101-settings">
 </head>
 <body>
-<header><div class="brand" aria-label="Collect English"><span>Collect <strong>English</strong></span></div><a href="../">القراءة والاستماع</a><div class="cloudNav"><button id="cloudLogout" hidden>خروج</button><a id="cloudProfile" href="./?account=profile" hidden>ملفي الشخصي</a><span id="cloudIdentity" role="status"></span></div></header>
+<header><div class="brand" aria-label="Collect English"><span>Collect <strong>English</strong></span></div><a href="../">القراءة والاستماع</a><div class="cloudNav"><button type="button" class="settings-trigger" data-settings-open aria-label="الإعدادات">⚙ الإعدادات</button><a id="cloudProfile" href="./?account=profile" hidden>ملفي الشخصي</a><span id="cloudIdentity" role="status"></span></div></header>
 <main>
 <section id="home" class="panel book-cover">
  <div class="home-intro"><div class="book-label" dir="ltr">ENGLISH · ARABIC</div><div class="book-title" dir="ltr" aria-label="Collect English">Collect<strong>English</strong></div><div class="eyebrow">اختبار تكيفي تجريبي · A1–C2</div>
@@ -55,9 +56,20 @@
  <div id="nameStep" hidden><h2 id="nameTitle">اكتب اسم الطالب</h2><p>تم تسجيل الدخول بنجاح. اكتب اسمك كما تريد أن يظهر في سجل النتائج.</p>
  <label for="studentName">اسم الطالب (إجباري)</label><input id="studentName" autocomplete="name" maxlength="100" required placeholder="اكتب اسم الطالب" aria-describedby="nameNotice"><p id="nameNotice" class="privacy-copy">سيظهر الاسم في تقريرك وفي سجل النتائج لدى المدير عند حفظ المحاولة.</p><p id="startAccess" role="status" aria-live="polite"></p>
  <button id="start" class="primary" disabled>ابدأ اختبارًا جديدًا</button><button id="resume" hidden disabled>استكمال المحاولة</button>
- <div class="dialog-links"><a href="./?account=profile">ملفي الشخصي</a><button id="entryLogout" type="button">تغيير الحساب</button></div></div>
- <p class="note" id="storageNotice" role="status"></p>
+ <div class="dialog-links"><a href="./?account=profile">ملفي الشخصي</a></div></div>
+ <div class="entry-settings"><button type="button" class="settings-trigger" data-settings-open>⚙ الإعدادات</button></div><p class="note" id="storageNotice" role="status"></p>
 </dialog>
+<dialog id="settingsDialog" class="settings-dialog" aria-labelledby="settingsTitle">
+ <div class="settings-head"><h2 id="settingsTitle">الإعدادات</h2><button type="button" id="settingsClose" class="settings-close" aria-label="إغلاق الإعدادات">×</button></div>
+ <div class="settings-fields"><label for="settingTheme">المظهر</label><select id="settingTheme"><option value="light">فاتح (أبيض)</option><option value="dark">داكن (أسود)</option></select>
+ <label for="settingSize">حجم الخط</label><select id="settingSize"><option value="small">صغير</option><option value="normal">متوسط</option><option value="large">كبير</option></select>
+ <label for="settingWeight">سمك الخط</label><select id="settingWeight"><option value="regular">عادي</option><option value="medium">متوسط</option><option value="bold">عريض</option></select>
+ <label for="settingSpacing">تباعد السطور</label><select id="settingSpacing"><option value="normal">عادي</option><option value="wide">مريح للقراءة</option></select></div>
+ <div class="settings-preview">Collect English · اقرأ واختبر مستواك</div>
+ <button id="settingsReset" type="button" class="settings-reset">استعادة الإعدادات الافتراضية</button>
+ <div class="settings-account" id="settingsAccount" hidden><button type="button" id="settingsLogout" class="settings-logout">تسجيل الخروج</button>
+ <div id="logoutConfirm" class="logout-confirm" hidden role="group" aria-labelledby="logoutQuestion"><h3 id="logoutQuestion">هل أنت متأكد من تسجيل الخروج؟</h3><p>ستبقى نتائجك المحفوظة في حسابك. قد تفقد المحاولة المحلية غير المحفوظة.</p><div class="settings-actions"><button id="cloudLogout" type="button" class="settings-danger" hidden>نعم، تسجيل الخروج</button><button id="logoutCancel" type="button">إلغاء</button></div></div></div>
+ </dialog>
 <footer>Collect English · تقدير تعليمي غير معتمد · لا توجد رسوم أو خدمة تقييم مدفوعة</footer>
-<script src="bank-300-v2.js"></script><script src="adaptive-bank.js"></script><script src="adaptive-core.js"></script><script src="adaptive-app.js?v=20270101-entry-dialog"></script><script type="module" src="adaptive-account.js?v=20270101-entry-dialog"></script>
+<script src="display-settings.js?v=20270101-settings"></script><script src="bank-300-v2.js"></script><script src="adaptive-bank.js"></script><script src="adaptive-core.js"></script><script src="adaptive-app.js?v=20270101-settings"></script><script type="module" src="adaptive-account.js?v=20270101-settings"></script>
 </body></html>

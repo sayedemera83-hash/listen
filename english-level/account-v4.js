@@ -11,7 +11,7 @@ function nav(){
  el('access').hidden=!['home','result','records'].includes(app.current());
  const google=!!user;
  el('enter').hidden=google||!['home','result'].includes(app.current());
- el('leave').hidden=!user;
+ el('leave').hidden=!user;window.displaySettings?.setSignedIn(!!user);
  el('historyBtn').hidden=!google||app.current()==='records'&&!all;
  el('adminBtn').hidden=!admin||app.current()==='records'&&all;
  el('guestInvitation').hidden=google||app.current()!=='result';
