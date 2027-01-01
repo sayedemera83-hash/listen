@@ -9,18 +9,19 @@ function write(key,value){try{localStorage.setItem(key,JSON.stringify(value));}c
 function save(){if(state)write(KEY,state);}
 let entryElapsed=false,confirmed=null;
 const NAME_SESSION=KEY+":student";
-function storeName(value){try{if(value)sessionStorage.setItem(NAME_SESSION,JSON.stringify(value));else sessionStorage.removeItem(NAME_SESSION);}catch{}}
-function restoreName(uid){try{const v=JSON.parse(sessionStorage.getItem(NAME_SESSION)||"null");return uid&&v?.uid===uid&&hasName(v.name)?{uid,name:v.name.trim().slice(0,100)}:null;}catch{return null;}}
+const NAME_LOCAL=KEY+":student:local";
+function storeName(value){try{if(value)localStorage.setItem(NAME_LOCAL,JSON.stringify(value));else localStorage.removeItem(NAME_LOCAL);}catch{}try{sessionStorage.removeItem(NAME_SESSION);}catch{}}
+function restoreName(uid){try{const v=JSON.parse(localStorage.getItem(NAME_LOCAL)||sessionStorage.getItem(NAME_SESSION)||"null");return uid&&v?.uid===uid&&hasName(v.name)?{uid,name:v.name.trim().slice(0,100)}:null;}catch{return null;}}
 function confirmedName(uid){return uid&&confirmed?.uid===uid&&hasName(confirmed.name)?confirmed.name:"";}
-function confirmName(){const uid=activeUid(),name=enteredName();if(!uid||!name){refreshAccess();return;}confirmed={uid,name};storeName(confirmed);show("home");refreshAccess();$("start").focus();}
+function confirmName(){const uid=activeUid(),name=enteredName();if(!uid||!name){refreshAccess();return;}confirmed={uid,name};storeName(confirmed);show("home");refreshAccess();$("start").focus();window.adaptiveCloud?.saveName?.(name);}
 function setEntryOpen(open){const dialog=$("entryDialog");if(open&&!dialog.open){if(typeof dialog.showModal==='function')dialog.showModal();else dialog.setAttribute('open','');}else if(!open&&dialog.open){if(typeof dialog.close==='function')dialog.close();else dialog.removeAttribute('open');}}
 function show(name){if(name!=="home")setEntryOpen(false);cancelAudio();if(name!=="production"){taskEpoch++;stopRecording();stopRecognition();}["home","test","result","production"].forEach(id=>$(id).hidden=id!==name);window.scrollTo(0,0);}
 function activeUid(){return window.adaptiveCloud?.uid()||null;}
 function enteredName(){return $("studentName").value.trim().slice(0,100);}
-function hasName(value){return typeof value==="string"&&value.trim().length>0;}
+function hasName(value){return typeof value==="string"&&value.trim().length>0&&value.trim().length<=100;}
 function ownedAttempt(uid){return !!uid&&C.validState(state,pool)&&state.ownerUid===uid;}
 function refreshAccess(){
- const uid=activeUid(),name=enteredName(),registered=confirmedName(uid),owned=ownedAttempt(uid),wasName=!$("nameStep").hidden;
+ const uid=activeUid(),name=enteredName(),registered=window.adaptiveCloud?.profileLoading?.()?"":confirmedName(uid),owned=ownedAttempt(uid),wasName=!$("nameStep").hidden;
  $("loginStep").hidden=!!uid;$("nameStep").hidden=!uid;$("entryDialog").setAttribute("aria-labelledby",uid?"nameTitle":"entryTitle");if(!uid&&wasName)$("studentName").value="";
  $("confirmName").disabled=!uid||!name;
  $("homeActions").hidden=!registered;
@@ -32,7 +33,7 @@ function refreshAccess(){
  $("startAccess").textContent=uid&&!name?"اكتب اسم الطالب ثم اضغط تأكيد الاسم.":"";
  if(!storageOK)$("storageNotice").textContent="التخزين المحلي غير متاح؛ لا يمكن ضمان استكمال المحاولة بعد الإغلاق.";
  if(!uid&&$("home").hidden){save();show("home");}
- const shouldOpen=entryElapsed&&!$("home").hidden&&!registered,wasOpen=$("entryDialog").open;setEntryOpen(shouldOpen);if(shouldOpen&&uid&&(!wasOpen||!wasName))$("studentName").focus();
+ const shouldOpen=entryElapsed&&!$("home").hidden&&!registered&&!window.adaptiveCloud?.profileLoading?.(),wasOpen=$("entryDialog").open;setEntryOpen(shouldOpen);if(shouldOpen&&uid&&(!wasOpen||!wasName))$("studentName").focus();
 }
 function refreshHome(){refreshAccess();}
 function newRound(level){
@@ -40,7 +41,7 @@ function newRound(level){
  const items=C.draw(pool,level,used,history),ids=items.map(i=>i.id);
  write(HISTORY,[...new Set(history.filter(id=>!ids.includes(id))),...ids]);state.current={level,items};state.pos=0;save();
 }
-function start(){const uid=activeUid(),entered=confirmedName(uid);if(!uid||!entered){refreshAccess();return;}if(ownedAttempt(uid)&&!state.finished&&!confirm("هل تريد بدء محاولة جديدة بدل المحاولة الحالية؟"))return;
+function start(){if(window.adaptiveCloud?.profileLoading?.())return;const uid=activeUid(),entered=confirmedName(uid);if(!uid||!entered){refreshAccess();return;}if(ownedAttempt(uid)&&!state.finished&&!confirm("هل تريد بدء محاولة جديدة بدل المحاولة الحالية؟"))return;
  state={ownerUid:uid,version:1,rounds:[],current:null,pos:0,finished:false,name:entered,startedAt:new Date().toISOString(),id:"CE-"+Date.now().toString(36).toUpperCase()+"-"+Math.random().toString(36).slice(2,6).toUpperCase()};newRound(C.next([],pool));show("test");render();}
 function current(){let item=state.current.items[state.pos];return [item,byId.get(item.id)];}
 function setAudioStatus(text){$("audioStatus").textContent=text;}
@@ -114,10 +115,12 @@ window.addEventListener("pagehide",()=>{save();cancelAudio();stopRecording();sto
 try{const saved=read(KEY);if(C.validState(saved,pool))state=saved;}catch{}
 window.adaptiveBridge={
  refreshAccess,
+ studentName(uid){return confirmedName(uid);},
+ restoreStudentName(uid,name){if(uid!==activeUid()||!hasName(name)||name.trim().length>100)return false;confirmed={uid,name:name.trim()};storeName(confirmed);$("studentName").value=confirmed.name;refreshAccess();return true;},
  snapshot(){return state?.finished&&state.ownerUid===activeUid()&&!!activeUid()&&hasName(state.name)?{id:state.id,rounds:state.rounds,ownerUid:state.ownerUid,name:state.name,receipt:state.receipt||null}:null;},
  claim(id,uid,docId){if(!state?.finished||state.id!==id||!uid||uid!==activeUid()||state.ownerUid!==uid||!hasName(state.name))return null;if(state.receipt&&(state.receipt.uid!==uid||!/^[A-Za-z0-9]{20}$/.test(state.receipt.docId)))return null;state.ownerUid=uid;state.receipt??={uid,docId,saved:false};save();return state.receipt;},
  saved(id,uid,docId){if(state?.id===id&&state.receipt?.uid===uid&&state.receipt?.docId===docId){state.receipt.saved=true;save();return true;}return false;},
- checkOwner(uid){confirmed=restoreName(uid);if(!confirmed)storeName(null);if(!uid)$("studentName").value="";if(state?.ownerUid&&state.ownerUid!==uid){state=null;write(KEY,null);$("studentName").value="";clearRecording();$("writing").value="";$("transcript").value="";show("home");}else if(uid&&state?.ownerUid===uid&&hasName(state.name)&&!enteredName()){$("studentName").value=state.name;}if(confirmed)$("studentName").value=confirmed.name;refreshAccess();}
+ checkOwner(uid){confirmed=restoreName(uid);if(!confirmed)storeName(null);if(!uid)$("studentName").value="";if(state?.ownerUid&&state.ownerUid!==uid){state=null;write(KEY,null);$("studentName").value="";clearRecording();$("writing").value="";$("transcript").value="";show("home");}else if(uid&&state?.ownerUid===uid&&hasName(state.name)&&!enteredName()){$("studentName").value=state.name;}if(confirmed){storeName(confirmed);$("studentName").value=confirmed.name;}refreshAccess();}
 };
 refreshHome();
 setTimeout(()=>{entryElapsed=true;refreshAccess();},3000);
