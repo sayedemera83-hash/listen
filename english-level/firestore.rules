@@ -1,5 +1,6 @@
 // Existing schema: placementAttempts/{20-char ID}: uid, verified email/name, server timestamp at, version v, bounded answers. Immutable.
 // Optional v3 studentName: user-entered display name (1–100 characters; nonblank). Never used for identity or authorization. Legacy clients remain compatible.
+// studentProfiles/{uid}: immutable user-entered studentName (1–100 chars), createdAt server timestamp, private to verified Google UID.
 // placementHistory/{uid}: legacy ordered IDs and updatedAt (own account only). placementConfig/owner: existing trusted owner identity.
 // placementConfig/wording: existing public non-PII question overrides; only owner may write.
 rules_version = '2';
@@ -13,6 +14,18 @@ service cloud.firestore {
    return googleUser() && get(/databases/$(database)/documents/placementConfig/owner).data.email == request.auth.token.email;
   }
   match /placementConfig/owner { allow get: if owner(); }
+  function validStudentProfile(d) {
+   return d.keys().hasOnly(['studentName','createdAt'])
+    && d.keys().hasAll(['studentName','createdAt'])
+    && d.studentName is string && d.studentName.size() > 0 && d.studentName.size() <= 100
+    && d.studentName.matches('.*[^\\s\\p{Z}].*')
+    && d.createdAt is timestamp && d.createdAt == request.time;
+  }
+  match /studentProfiles/{uid} {
+   allow get: if googleUser() && request.auth.uid == uid;
+   allow create: if googleUser() && request.auth.uid == uid && validStudentProfile(request.resource.data);
+   allow list,update,delete: if false;
+  }
   function pair(v) {
    return v is string && v.size()==4 && v.matches('(0[0-3][1-4]|1[0-3][2-4]|2[0-3][34]|3[0-3]4)[0-3]');
   }
