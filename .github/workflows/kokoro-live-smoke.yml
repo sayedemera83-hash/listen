@@ -1,0 +1,46 @@
+name: Check published listening files
+on:
+  push:
+    branches: [kokoro-audio-clean-20270101]
+permissions:
+  contents: read
+jobs:
+  published-audio:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: fd10f8ed801de4b82b200c056c7fc7adeee9531d
+      - name: Verify live audio hashes and bank files
+        run: |
+          python - <<'PY'
+          import concurrent.futures, hashlib, json, pathlib, time, urllib.request
+          base = 'https://sayedemera83-hash.github.io/listen/english-level/'
+          root = pathlib.Path('english-level')
+          def fetch(path):
+              for attempt in range(5):
+                  try:
+                      req = urllib.request.Request(base + path + '?v=fd10f8e', headers={'User-Agent':'CollectEnglishAudioSmokeTest'})
+                      with urllib.request.urlopen(req, timeout=25) as response:
+                          assert response.status == 200
+                          return response.read(), response.headers.get('Content-Type')
+                  except Exception:
+                      if attempt == 4: raise
+                      time.sleep(10)
+          manifest_path = 'audio/kokoro/manifest.json'
+          for path in [manifest_path, 'bank-300-v2.js', 'adaptive-bank.js']:
+              data, mime = fetch(path)
+              assert data == (root/path).read_bytes(), path + ' mismatch'
+              print('MATCH', path, mime, flush=True)
+          manifest = json.loads((root/manifest_path).read_text(encoding='utf-8'))
+          assert len(manifest) == 68
+          def check(row):
+              path = row['filename']
+              data, mime = fetch(path)
+              assert hashlib.sha256(data).hexdigest() == row['audioSha256'], path
+              assert data == (root/path).read_bytes(), path
+              print('PASS', path, len(data), mime, flush=True)
+          with concurrent.futures.ThreadPoolExecutor(max_workers=6) as pool:
+              list(pool.map(check, manifest))
+          print('SUCCESS: 68/68 published audio files byte-identical to tested files')
+          PY
