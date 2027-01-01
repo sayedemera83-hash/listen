@@ -46,9 +46,9 @@ const status=(msg,retry=false)=>{el('saved').textContent=msg;el('saved').hidden=
 async function connect(){
  const cdn='./vendor/';
  const [I,A,F]=await Promise.all(['app','auth','firestore'].map(x=>import(cdn+'firebase-'+x+'.js')));
- const firebase=I.initializeApp(config),auth=A.initializeAuth?A.initializeAuth(firebase,{persistence:[A.browserSessionPersistence,A.inMemoryPersistence],popupRedirectResolver:A.browserPopupRedirectResolver}):A.getAuth(firebase),db=F.getFirestore(firebase);
- // Session-only Google persistence. Firestore uses the default in-memory cache, with server reads for private results.
- if(!A.initializeAuth)try{await A.setPersistence(auth,A.browserSessionPersistence);}catch(e){if(A.inMemoryPersistence)await A.setPersistence(auth,A.inMemoryPersistence);else throw e;}
+ const firebase=I.initializeApp(config),auth=A.initializeAuth?A.initializeAuth(firebase,{persistence:[A.browserLocalPersistence,A.inMemoryPersistence],popupRedirectResolver:A.browserPopupRedirectResolver}):A.getAuth(firebase),db=F.getFirestore(firebase);
+ // Persistent Google authentication. Firestore uses the default in-memory cache, with server reads for private results.
+ if(!A.initializeAuth)try{await A.setPersistence(auth,A.browserLocalPersistence);}catch(e){if(A.inMemoryPersistence)await A.setPersistence(auth,A.inMemoryPersistence);else throw e;}
  const attempts=F.collection(db,'placementAttempts'),owner=F.doc(db,'placementConfig','owner'),wording=F.doc(db,'placementConfig','wording');
  function applyEdits(edits){app.bank.forEach((q,i)=>{const change=edits?.[q.id];for(const key of ['question','explanation'])q[key]=typeof change?.[key]==='string'&&change[key].trim()?change[key]:originals[i][key];});}
  F.getDocFromServer(wording).then(d=>applyEdits(d.data()||{})).catch(()=>{});
