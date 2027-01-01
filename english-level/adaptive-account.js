@@ -6,12 +6,13 @@ const $=id=>document.getElementById(id),bridge=window.adaptiveBridge,model=makeA
 let user=null,ready=false,busy=false,auth,session=0,notice='';
 function status(s){$("cloudSaveStatus").textContent=s;}
 function refresh(){
- if(!V3_CLOUD_ENABLED){$("cloudLogin").hidden=true;$("cloudLogout").hidden=true;$("cloudProfile").hidden=true;$("cloudSave").hidden=true;$("cloudIdentity").textContent='وضع الضيف';status('النتيجة محفوظة على هذا الجهاز. حفظ نتائج الاختبار التكيفي في الحساب قيد التحقق.');return;}
+ bridge.refreshAccess?.();
+ if(!V3_CLOUD_ENABLED){$("cloudLogin").hidden=true;$("cloudLogout").hidden=true;$("cloudProfile").hidden=true;$("cloudSave").hidden=true;$("cloudIdentity").textContent='تسجيل الدخول مطلوب';status('النتيجة محفوظة على هذا الجهاز. حفظ نتائج الاختبار التكيفي في الحساب قيد التحقق.');return;}
  $("cloudSave").hidden=false;
  const result=bridge.snapshot(),mine=!!(result?.receipt&&user&&result.receipt.uid===user.uid);
  $("cloudLogin").disabled=!ready;$("cloudLogin").hidden=!!user;$("cloudLogout").hidden=!user;$("cloudProfile").hidden=!user;
  $("cloudIdentity").textContent=user?user.name||'تم تسجيل الدخول':notice||'وضع الضيف';
- $("cloudSave").disabled=!ready||busy||!user||!result||mine&&result.receipt.saved||!!(result.ownerUid&&result.ownerUid!==user?.uid);
+ $("cloudSave").disabled=!ready||busy||!user||!result||mine&&result.receipt.saved||result.ownerUid!==user?.uid;
  if(busy)return;
  if(!result)return;
  if(mine&&result.receipt.saved)status('تم حفظ النتيجة في حسابك. ستجدها في الملف الشخصي.');
@@ -37,11 +38,11 @@ async function connect(){
  $("cloudLogin").onclick=async()=>{
   if(!ready||user||!confirm('سجّل الدخول بحساب Google لحفظ نتائج الاختبار عند الضغط على حفظ. سيتم حفظ الاسم والبريد الموثّقين والإجابات ووقت الحفظ. يمكن لك ومدير الموقع الاطلاع عليها. لا تُرسل التسجيلات الصوتية أو الكتابة. هل توافق؟'))return;
   try{const provider=new A.GoogleAuthProvider();provider.setCustomParameters({prompt:'select_account'});await A.signInWithPopup(auth,provider);}
-  catch{notice='لم يكتمل تسجيل الدخول. يمكنك المتابعة كضيف.';refresh();}
+  catch{notice='لم يكتمل تسجيل الدخول. سجّل الدخول للمتابعة.';refresh();}
  };
  $("cloudLogout").onclick=async()=>{if(!confirm('تسجيل الخروج سيزيل المحاولة المرتبطة بهذا الحساب من هذا المتصفح. النتائج المحفوظة في حسابك ستظل موجودة.'))return;try{await A.signOut(auth);}catch{notice='تعذّر تسجيل الخروج؛ حاول مرة أخرى.';refresh();}};
  $("cloudSave").onclick=async()=>{
-  const snapshot=bridge.snapshot(),mine=user,ticket=session;if(!ready||busy||!snapshot||!mine)return;
+  const snapshot=bridge.snapshot(),mine=user,ticket=session;if(!ready||busy||!snapshot||!mine||snapshot.ownerUid!==mine.uid)return;
   let receipt,answers;
   try{answers=model.pack(snapshot.rounds);receipt=bridge.claim(snapshot.id,mine.uid,F.doc(coll).id);if(!receipt||receipt.saved)return;}
   catch{status('هذه المحاولة غير مكتملة أو غير متوافقة مع الإصدار الحالي.');return;}
@@ -57,4 +58,4 @@ async function connect(){
  };
 }
 if(!V3_CLOUD_ENABLED)refresh();
-else if(googleEnabled&&config)connect().catch(()=>{notice='خدمة Google غير متاحة حاليًا. يمكنك متابعة الاختبار كضيف.';refresh();});
+else if(googleEnabled&&config)connect().catch(()=>{notice='خدمة Google غير متاحة حاليًا. يرجى إعادة المحاولة.';refresh();});

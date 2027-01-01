@@ -8,15 +8,28 @@ function read(key){try{return JSON.parse(localStorage.getItem(key)||"null");}cat
 function write(key,value){try{localStorage.setItem(key,JSON.stringify(value));}catch{storageOK=false;$("storageNotice").textContent="التخزين المحلي غير متاح؛ لا يمكن ضمان استكمال المحاولة بعد الإغلاق.";}}
 function save(){if(state)write(KEY,state);}
 function show(name){cancelAudio();if(name!=="production"){taskEpoch++;stopRecording();stopRecognition();}["home","test","result","production"].forEach(id=>$(id).hidden=id!==name);window.scrollTo(0,0);}
-function refreshHome(){const valid=C.validState(state,pool);$("resume").hidden=!valid;$("resume").textContent=state?.finished?"عرض آخر نتيجة":"استكمال المحاولة";if(!storageOK)$("storageNotice").textContent="التخزين المحلي غير متاح؛ لا يمكن ضمان استكمال المحاولة بعد الإغلاق.";}
+function activeUid(){return window.adaptiveCloud?.uid()||null;}
+function enteredName(){return $("studentName").value.trim().slice(0,100);}
+function hasName(value){return typeof value==="string"&&value.trim().length>0;}
+function ownedAttempt(uid){return !!uid&&C.validState(state,pool)&&state.ownerUid===uid;}
+function refreshAccess(){
+ const uid=activeUid(),name=enteredName(),owned=ownedAttempt(uid);
+ $("start").disabled=!uid||!name;
+ $("resume").hidden=!owned;
+ $("resume").disabled=!owned||!hasName(state?.name)&&!name;
+ $("resume").textContent=state?.finished?"عرض آخر نتيجة":"استكمال المحاولة";
+ $("startAccess").textContent=!uid?"سجّل الدخول بحساب Google أولًا لبدء الاختبار.":!name?"اكتب اسم الطالب لتفعيل بدء الاختبار.":"يمكنك الآن بدء الاختبار.";
+ if(!storageOK)$("storageNotice").textContent="التخزين المحلي غير متاح؛ لا يمكن ضمان استكمال المحاولة بعد الإغلاق.";
+ if(!uid&&$("home").hidden){save();show("home");}
+}
+function refreshHome(){refreshAccess();}
 function newRound(level){
  const used=state.rounds.flatMap(r=>r.items.map(i=>i.id)),old=read(HISTORY),history=Array.isArray(old)?old.filter(id=>byId.has(id)):[];
  const items=C.draw(pool,level,used,history),ids=items.map(i=>i.id);
  write(HISTORY,[...new Set(history.filter(id=>!ids.includes(id))),...ids]);state.current={level,items};state.pos=0;save();
 }
-function start(){if(state&&!state.finished&&!confirm("هل تريد بدء محاولة جديدة بدل المحاولة الحالية؟"))return;
- const entered=$("studentName").value.trim().slice(0,100);
- state={ownerUid:window.adaptiveCloud?.uid()||null,version:1,rounds:[],current:null,pos:0,finished:false,name:entered,startedAt:new Date().toISOString(),id:"CE-"+Date.now().toString(36).toUpperCase()+"-"+Math.random().toString(36).slice(2,6).toUpperCase()};newRound(C.next([],pool));show("test");render();}
+function start(){const uid=activeUid(),entered=enteredName();if(!uid||!entered){refreshAccess();return;}if(state&&!state.finished&&!confirm("هل تريد بدء محاولة جديدة بدل المحاولة الحالية؟"))return;
+ state={ownerUid:uid,version:1,rounds:[],current:null,pos:0,finished:false,name:entered,startedAt:new Date().toISOString(),id:"CE-"+Date.now().toString(36).toUpperCase()+"-"+Math.random().toString(36).slice(2,6).toUpperCase()};newRound(C.next([],pool));show("test");render();}
 function current(){let item=state.current.items[state.pos];return [item,byId.get(item.id)];}
 function setAudioStatus(text){$("audioStatus").textContent=text;}
 function cancelAudio(){token++;busy=false;clearTimeout(timer);if(media){media.onended=media.onerror=null;media.pause();media=null;}if(utterance&&"speechSynthesis" in window){utterance.onend=utterance.onerror=null;window.speechSynthesis.cancel();utterance=null;}}
@@ -84,14 +97,15 @@ if(Recognition){$("transcribe").hidden=false;$("transcribe").onclick=()=>{if(rec
 function exportPractice(){const fields={level:taskLevel,prompt:task.writing,writing:$("writing").value,speakingPrompts:task.turns,speakingTranscript:$("transcript").value,writingRubric:criteria.writing.map((x,i)=>[x,$("writingRate"+i).value]),speakingRubric:criteria.speaking.map((x,i)=>[x,$("speakingRate"+i).value]),note:"Educational practice, not certified or automatically graded."};const a=document.createElement("a"),url=URL.createObjectURL(new Blob([JSON.stringify(fields,null,2)],{type:"application/json;charset=utf-8"}));a.href=url;a.download="collect-english-practice.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),5000);}
 $("exportPractice").onclick=exportPractice;$("writing").oninput=updateMetrics;$("transcript").oninput=updateMetrics;
 $("practice").onclick=()=>{const r=C.report(state.rounds,pool);show("production");chooseTask(C.LEVELS.includes(r.level)?r.level:"A1");};$("taskLevel").onchange=()=>{if(recording||recPending||recognizer){stopRecording();stopRecognition();}$("taskLevel").blur();chooseTask($("taskLevel").value);};$("newTask").onclick=()=>{if(confirm("بدء مهمة أخرى سيزيل الإجابة الحالية من الصفحة. هل تريد المتابعة؟"))chooseTask($("taskLevel").value);};
-$("backResult").onclick=showResult;$("start").onclick=start;$("again").onclick=()=>{show("home");refreshHome();};$("saveExit").onclick=()=>{save();show("home");refreshHome();};$("resume").onclick=()=>{if(state.finished)showResult();else{show("test");render();}};$("print").onclick=()=>window.print();
+$("backResult").onclick=showResult;$("start").onclick=start;$("again").onclick=()=>{show("home");refreshHome();};$("saveExit").onclick=()=>{save();show("home");refreshHome();};$("studentName").oninput=refreshAccess;$("resume").onclick=()=>{const uid=activeUid();if(!ownedAttempt(uid)){refreshAccess();return;}if(!hasName(state.name)){const name=enteredName();if(!name){refreshAccess();return;}state.name=name;save();}if(state.finished)showResult();else{show("test");render();}};$("print").onclick=()=>window.print();
 window.addEventListener("pagehide",()=>{save();cancelAudio();stopRecording();stopRecognition();});
-try{const saved=read(KEY);if(C.validState(saved,pool)){state=saved;$("studentName").value=typeof state.name==="string"?state.name:"";}}catch{}
+try{const saved=read(KEY);if(C.validState(saved,pool))state=saved;}catch{}
 window.adaptiveBridge={
- snapshot(){return state?.finished?{id:state.id,rounds:state.rounds,ownerUid:state.ownerUid||null,receipt:state.receipt||null}:null;},
- claim(id,uid,docId){if(!state?.finished||state.id!==id||state.ownerUid&&state.ownerUid!==uid)return null;if(state.receipt&&(state.receipt.uid!==uid||!/^[A-Za-z0-9]{20}$/.test(state.receipt.docId)))return null;state.ownerUid=uid;state.receipt??={uid,docId,saved:false};save();return state.receipt;},
+ refreshAccess,
+ snapshot(){return state?.finished&&state.ownerUid===activeUid()&&!!activeUid()&&hasName(state.name)?{id:state.id,rounds:state.rounds,ownerUid:state.ownerUid,receipt:state.receipt||null}:null;},
+ claim(id,uid,docId){if(!state?.finished||state.id!==id||!uid||uid!==activeUid()||state.ownerUid!==uid||!hasName(state.name))return null;if(state.receipt&&(state.receipt.uid!==uid||!/^[A-Za-z0-9]{20}$/.test(state.receipt.docId)))return null;state.ownerUid=uid;state.receipt??={uid,docId,saved:false};save();return state.receipt;},
  saved(id,uid,docId){if(state?.id===id&&state.receipt?.uid===uid&&state.receipt?.docId===docId){state.receipt.saved=true;save();return true;}return false;},
- checkOwner(uid){if(state?.ownerUid&&state.ownerUid!==uid){state=null;write(KEY,null);$("studentName").value="";clearRecording();$("writing").value="";$("transcript").value="";show("home");refreshHome();}}
+ checkOwner(uid){if(state?.ownerUid&&state.ownerUid!==uid){state=null;write(KEY,null);$("studentName").value="";clearRecording();$("writing").value="";$("transcript").value="";show("home");}else if(uid&&state?.ownerUid===uid&&hasName(state.name)&&!enteredName()){$("studentName").value=state.name;}refreshAccess();}
 };
 refreshHome();
 })();

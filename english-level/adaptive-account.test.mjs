@@ -12,7 +12,7 @@ for(let level;(level=C.next(rounds,pool));){
  for(const item of items){const q=pool.find(q=>q.id===item.id);item.answer=q.answer;item.heard=q.skill==='Listening';seen.push(q.id);}
  rounds.push({level,items});
 }
-let state={id:'test-objective-only',rounds,ownerUid:null,receipt:null},cleared=0;
+let state=null,cleared=0;
 win.adaptiveBridge={
  snapshot:()=>state,
  checkOwner(uid){if(state?.ownerUid&&state.ownerUid!==uid){state=null;cleared++;}},
@@ -32,7 +32,8 @@ assert.ok(src.includes('const V3_CLOUD_ENABLED=true;'));
 new Function('config','googleEnabled','makeAdaptiveModel','QUESTION_BANK','window','document','confirm','sdk',src)({},true,makeAdaptiveModel,bank,win,document,()=>true,[I,A,F]);
 for(let i=0;i<12;i++)await Promise.resolve();
 assert.ok(observer);assert.equal(elements.cloudLogin.disabled,false);assert.equal(elements.cloudSave.disabled,true);
-await elements.cloudLogin.onclick();assert.equal(popup,1);assert.equal(win.adaptiveCloud.uid(),'A');assert.equal(elements.cloudSave.disabled,false);
+await elements.cloudLogin.onclick();assert.equal(popup,1);assert.equal(win.adaptiveCloud.uid(),'A');assert.equal(elements.cloudSave.disabled,true);
+state={id:'test-objective-only',rounds,ownerUid:'A',name:'Typed Student',receipt:null};win.adaptiveCloud.refresh();assert.equal(elements.cloudSave.disabled,false);
 await elements.cloudSave.onclick();assert.equal(calls.length,1);assert.equal(state.receipt.saved,false);assert.match(elements.cloudSaveStatus.textContent,/تعذّر الحفظ/);
 mode='ack-lost';await elements.cloudSave.onclick();assert.equal(calls.length,2);assert.equal(calls[0].id,calls[1].id);assert.equal(records.size,1);assert.equal(state.receipt.saved,true);assert.equal(elements.cloudSave.disabled,true);
 const payload=calls[1].payload;assert.deepEqual(Object.keys(payload).sort(),['answers','at','email','name','uid','v']);assert.equal(payload.v,3);assert.equal(payload.uid,'A');assert.equal(model.score(payload.answers).level,'C2');
