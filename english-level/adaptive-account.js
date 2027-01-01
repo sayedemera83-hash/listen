@@ -1,7 +1,7 @@
 import config,{googleEnabled} from './config.js';
 import {makeAdaptiveModel} from './adaptive-model.mjs';
-// Keep off until the exact candidate rules are compiled and validated in Firebase.
-const V3_CLOUD_ENABLED=false;
+// Rules deployed after isolated V1/V2/V3 security and scoring verification.
+const V3_CLOUD_ENABLED=true;
 const $=id=>document.getElementById(id),bridge=window.adaptiveBridge,model=makeAdaptiveModel({bank:QUESTION_BANK,extra:window.ADAPTIVE_EXTRA,core:window.AdaptiveCore});
 let user=null,ready=false,busy=false,auth,session=0,notice='';
 function status(s){$("cloudSaveStatus").textContent=s;}
@@ -52,7 +52,7 @@ async function connect(){
    catch(error){const existing=await F.getDocFromServer(ref).catch(()=>null);if(!existing?.exists()||existing.data().uid!==mine.uid||existing.data().v!==3||JSON.stringify(existing.data().answers)!==JSON.stringify(answers))throw error;}
    bridge.saved(snapshot.id,mine.uid,receipt.docId);
    if(ticket===session&&bridge.snapshot()?.id===snapshot.id)status('تم حفظ النتيجة في حسابك.');
-  }catch(error){if(ticket===session&&bridge.snapshot()?.id===snapshot.id)status(error?.code==='permission-denied'?'لم تسمح قواعد Firebase بحفظ هذا الإصدار بعد. النتيجة ما زالت على جهازك.':'تعذّر الحفظ. تأكد من الاتصال ثم أعد المحاولة.');}
+  }catch(error){if(ticket===session&&bridge.snapshot()?.id===snapshot.id)status(error?.code==='permission-denied'?'لم تسمح خدمة الحسابات بحفظ النتيجة. النتيجة ما زالت على جهازك.':'تعذّر الحفظ. تأكد من الاتصال ثم أعد المحاولة.');}
   finally{if(ticket===session){busy=false;const message=$("cloudSaveStatus").textContent;refresh();if(!bridge.snapshot()?.receipt?.saved&&bridge.snapshot()?.id===snapshot.id)status(message);}}
  };
 }
