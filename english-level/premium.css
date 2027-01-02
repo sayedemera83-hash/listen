@@ -9,3 +9,7 @@ body{background:var(--ce-paper);color:var(--ce-ink)}[hidden]{display:none!import
 @media print{#result .report-copyright{display:block!important;color:#333!important}#result .report-head{color:#111!important;background:white!important}#result .report-head .eyebrow,#result .report-head h1{color:#111!important}#result .score,#result .report-head,#result .confidence-box{break-inside:avoid}}
 html[data-theme=dark] body:not(.learning){--ce-paper:#132437;--ce-ink:#e6edf5;--ce-border:#33465b;--ce-muted:#bbcad8}html[data-theme=dark] #home.book-cover{background:#172c40;color:#e6edf5}html[data-theme=dark] #home .book-title{color:white}html[data-theme=dark] #home .test-guide>div{background:#20374b}html[data-theme=dark] #test .choices button.selected{background:#223f64;color:white}
 .restore-label{font-size:.85rem;display:block;margin-top:6px}.restore-label input{display:block;font:inherit;max-width:240px}
+/* Visible ownership mark on reports, including printed/PDF copies. */
+#result{position:relative;isolation:isolate}
+#result::after{content:"COLLECT ENGLISH · SAYED EMERA";position:absolute;inset-inline:5%;top:48%;text-align:center;transform:rotate(-24deg);font-size:clamp(1rem,4vw,3rem);font-weight:850;letter-spacing:.08em;color:#0F2537;opacity:.055;pointer-events:none;z-index:2;white-space:normal}
+@media print{#result::after{font-size:25pt;opacity:.09;color:#0F2537;print-color-adjust:exact;-webkit-print-color-adjust:exact}}
