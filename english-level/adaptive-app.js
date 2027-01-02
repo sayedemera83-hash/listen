@@ -8,11 +8,14 @@ function read(key){try{return JSON.parse(localStorage.getItem(key)||"null");}cat
 function write(key,value){try{localStorage.setItem(key,JSON.stringify(value));}catch{storageOK=false;$("storageNotice").textContent="التخزين المحلي غير متاح؛ لا يمكن ضمان استكمال المحاولة بعد الإغلاق.";}}
 function save(){if(state)write(KEY,state);}
 let entryElapsed=false,confirmed=null;
-const NAME_SESSION=KEY+":student", NAME_COOKIE="ce_adaptive_student";
-function storeName(value){try{if(value)sessionStorage.setItem(NAME_SESSION,JSON.stringify(value));else sessionStorage.removeItem(NAME_SESSION);}catch{} try{document.cookie=NAME_COOKIE+"="+(value?encodeURIComponent(JSON.stringify(value)):"")+"; Max-Age="+(value?31536000:0)+"; Path=/listen/english-level/; SameSite=Lax; Secure";}catch{}}
-function restoreName(uid){try{const cookie=document.cookie.split("; ").find(x=>x.startsWith(NAME_COOKIE+"="));const v=JSON.parse(cookie?decodeURIComponent(cookie.slice(NAME_COOKIE.length+1)):sessionStorage.getItem(NAME_SESSION)||"null");return uid&&v?.uid===uid&&hasName(v.name)?{uid,name:v.name.trim().slice(0,100)}:null;}catch{return null;}}
+let nameSaving=false;
 function confirmedName(uid){return uid&&confirmed?.uid===uid&&hasName(confirmed.name)?confirmed.name:"";}
-function confirmName(){const uid=activeUid(),name=enteredName();if(!uid||!name){refreshAccess();return;}confirmed={uid,name};storeName(confirmed);show("home");refreshAccess();$("start").focus();}
+async function confirmName(){const uid=activeUid(),name=enteredName();if(!uid||!name||nameSaving)return;nameSaving=true;refreshAccess();
+ $("startAccess").textContent="جارٍ حفظ الاسم…";
+ try{const saved=await window.adaptiveCloud.saveName(name);if(uid!==activeUid())return;confirmed={uid,name:saved};$("studentName").value=saved;show("home");refreshAccess();$("start").focus();}
+ catch{if(uid===activeUid())$("startAccess").textContent="تعذّر حفظ الاسم؛ تحقق من الاتصال وحاول مرة أخرى.";}
+ finally{nameSaving=false;$("confirmName").disabled=!activeUid()||!enteredName();}
+}
 function setEntryOpen(open){const dialog=$("entryDialog");if(open&&!dialog.open){if(typeof dialog.showModal==='function')dialog.showModal();else dialog.setAttribute('open','');}else if(!open&&dialog.open){if(typeof dialog.close==='function')dialog.close();else dialog.removeAttribute('open');}}
 function show(name){if(name!=="home")setEntryOpen(false);cancelAudio();if(name!=="production"){taskEpoch++;stopRecording();stopRecognition();}["home","test","result","production"].forEach(id=>$(id).hidden=id!==name);window.scrollTo(0,0);}
 function activeUid(){return window.adaptiveCloud?.uid()||null;}
@@ -22,7 +25,7 @@ function ownedAttempt(uid){return !!uid&&C.validState(state,pool)&&state.ownerUi
 function refreshAccess(){
  const uid=activeUid(),name=enteredName(),registered=confirmedName(uid),owned=ownedAttempt(uid),wasName=!$("nameStep").hidden;
  $("loginStep").hidden=!!uid;$("nameStep").hidden=!uid;$("entryDialog").setAttribute("aria-labelledby",uid?"nameTitle":"entryTitle");if(!uid&&wasName)$("studentName").value="";
- $("confirmName").disabled=!uid||!name;
+ $("confirmName").disabled=!uid||!name||nameSaving;
  $("homeActions").hidden=!registered;
  $("homeWelcome").textContent=registered?"أهلًا، "+registered:"";
  $("start").disabled=!registered;
@@ -117,8 +120,9 @@ window.adaptiveBridge={
  snapshot(){return state?.finished&&state.ownerUid===activeUid()&&!!activeUid()&&hasName(state.name)?{id:state.id,rounds:state.rounds,ownerUid:state.ownerUid,name:state.name,receipt:state.receipt||null}:null;},
  claim(id,uid,docId){if(!state?.finished||state.id!==id||!uid||uid!==activeUid()||state.ownerUid!==uid||!hasName(state.name))return null;if(state.receipt&&(state.receipt.uid!==uid||!/^[A-Za-z0-9]{20}$/.test(state.receipt.docId)))return null;state.ownerUid=uid;state.receipt??={uid,docId,saved:false};save();return state.receipt;},
  saved(id,uid,docId){if(state?.id===id&&state.receipt?.uid===uid&&state.receipt?.docId===docId){state.receipt.saved=true;save();return true;}return false;},
- checkOwner(uid){confirmed=restoreName(uid);if(!confirmed)storeName(null);if(!uid)$("studentName").value="";if(state?.ownerUid&&state.ownerUid!==uid){state=null;write(KEY,null);$("studentName").value="";clearRecording();$("writing").value="";$("transcript").value="";show("home");}else if(uid&&state?.ownerUid===uid&&hasName(state.name)&&!enteredName()){$("studentName").value=state.name;}if(confirmed)$("studentName").value=confirmed.name;refreshAccess();}
+ checkOwner(uid,profileName=""){confirmed=uid&&hasName(profileName)?{uid,name:profileName}:null;if(!uid)$("studentName").value="";if(state?.ownerUid&&state.ownerUid!==uid){state=null;write(KEY,null);$("studentName").value="";clearRecording();$("writing").value="";$("transcript").value="";show("home");}else if(uid&&state?.ownerUid===uid&&hasName(state.name)&&!enteredName()){$("studentName").value=state.name;}if(confirmed)$("studentName").value=confirmed.name;refreshAccess();}
 };
 refreshHome();
 setTimeout(()=>{entryElapsed=true;refreshAccess();},3000);
 })();
+

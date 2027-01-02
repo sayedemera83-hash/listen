@@ -50,11 +50,11 @@ h1,h2,h3,p{margin:0}h1{font-size:clamp(38px,6vw,64px);line-height:1.18;letter-sp
 <div id="notice" role="status" hidden></div>
 <section class="screen" id="records">
 <div class="test-top"><h2 id="dashboardTitle" tabindex="-1">محاولاتي</h2><div><button class="secondary" id="profileLanguage" hidden>English</button> <button class="secondary" id="closeRecords">عودة</button></div></div>
-<p id="accountEmail" dir="ltr"></p><div id="profileContent" hidden></div><h3 id="profileHistoryTitle" hidden>سجل المحاولات</h3>
+<p id="accountEmail" dir="ltr"></p><div id="profileContent" hidden></div><section id="profileEditor" class="panel result-card" hidden><h3>تعديل اسم الطالب</h3><label for="profileName">اسم الطالب</label> <input id="profileName" autocomplete="name" maxlength="100"> <button id="saveProfileName" class="secondary" type="button">حفظ الاسم</button><p id="profileSaveStatus" role="status"></p></section><h3 id="profileHistoryTitle" hidden>سجل المحاولات</h3>
 <div id="adminTools" hidden><label>بحث بالاسم أو البريد <input id="searchStudent" type="search"></label> <button id="downloadResults" class="secondary">تصدير النتائج المعروضة إلى Excel</button> <button id="manage" class="secondary">إدارة الأسئلة</button><div class="admin-filters"><label>المستوى <select id="filterLevel"><option value="">كل المستويات</option><option>Pre-A1</option><option>A1</option><option>A2</option><option>B1</option><option>B2</option><option>B2+</option><option>C1</option><option>C2</option><option value="Undetermined">غير حاسم</option></select></label><label>نوع الاختبار <select id="filterVersion"><option value="">الكل</option><option value="classic">الثابت</option><option value="adaptive">التكيفي</option></select></label><label>من <input id="filterFrom" type="date"></label><label>إلى <input id="filterTo" type="date"></label></div></div>
 <div id="editor" class="panel" hidden><label>السؤال<select dir="ltr" id="pick"></select></label><label>صياغة السؤال بالإنجليزية<textarea id="wording" dir="ltr" maxlength="500"></textarea></label><p id="answerPreview" dir="ltr"></p><label>شرح الإجابة<textarea dir="ltr" id="explain" maxlength="900"></textarea></label><p class="smallnote">تظهر التعديلات في المحاولات الجديدة بعد تحميل الصفحة. تأكد من توافق الصياغة مع الاختيارات والمقطع الأصلي.</p><button class="primary" id="publishEdit">حفظ التعديل</button> <button class="secondary" id="restoreQuestion">استعادة الأصل</button></div>
 
-<div id="stats" class="facts"></div><div id="distribution"></div>
+<section id="registeredStudents" class="panel result-card" hidden><h3>الطلاب المسجلون</h3><p id="registeredStatus" role="status"></p><div style="overflow:auto"><table><thead><tr><th>اسم الطالب</th><th>البريد الإلكتروني</th></tr></thead><tbody id="registeredEntries"></tbody></table></div><button id="moreProfiles" class="secondary" hidden>عرض المزيد من الطلاب</button></section><div id="stats" class="facts"></div><div id="distribution"></div>
 <div class="panel" id="recordTable"><table><thead id="columns"></thead><tbody id="entries"></tbody></table></div>
 <p class="smallnote" id="recordsNote"></p><button id="loadMore" class="secondary" hidden>عرض محاولات أقدم</button>
 </section>
@@ -412,8 +412,9 @@ window.testBridge={
  }
 };
 </script>
-<script src="display-settings.js?v=20270101-home-nav"></script><script type="module" src="./account-v4.js?v=20270101-home-nav"></script>
+<script src="display-settings.js?v=20270101-home-nav"></script><script type="module" src="./account-v4.js?v=20270102-profiles"></script>
 </body>
 </html>
+
 
 

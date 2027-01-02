@@ -1,3 +1,4 @@
+import {profileStore,clearProfile,cleanName,bounded} from './profile-store.mjs';
 import config,{googleEnabled} from './config.js';
 import {makeModel} from './model-v2.mjs';
 import {makeAdaptiveModel} from './adaptive-model.mjs';
@@ -6,6 +7,7 @@ import {resultStudentName} from './result-name.mjs';
 const el=id=>document.getElementById(id),app=window.testBridge;
 const node=(tag,text)=>{const n=document.createElement(tag);n.textContent=text;return n};
 const notice=msg=>{el('notice').textContent=msg;el('notice').hidden=!msg};
+let profiles,profileRows=[],profileCursor=null,profileRequest=0;
 let user=null,admin=false,all=false,lang='ar',rows=[],cursor=null,more=false,source='home',session=0,queryId=0,attempt=null,authReady=false;
 function nav(){
  el('access').hidden=!['home','result','records'].includes(app.current());
@@ -17,7 +19,7 @@ function nav(){
  el('guestInvitation').hidden=google||app.current()!=='result';
 }
 function clean(){
- rows=[];cursor=null;more=false;queryId++;el('searchStudent').value='';for(const id of ['filterLevel','filterVersion','filterFrom','filterTo'])el(id).value='';
+ rows=[];cursor=null;more=false;queryId++;profileRows=[];profileCursor=null;profileRequest++;el('registeredStudents').hidden=true;el('profileEditor').hidden=true;el('searchStudent').value='';for(const id of ['filterLevel','filterVersion','filterFrom','filterTo'])el(id).value='';
  for(const id of ['stats','entries','columns','distribution','accountEmail','recordsNote','profileContent'])el(id).replaceChildren();
  for(const id of ['adminTools','editor','loadMore','profileContent','profileHistoryTitle','profileLanguage'])el(id).hidden=true;
  el('downloadResults').disabled=true;
@@ -31,7 +33,7 @@ function cells(r){return [...(all?[r.name,r.email]:[]),formatDate(r.at,!all?lang
 function renderRows(){
  const display=visibleRows(),L=getLabels(lang);
  if(!all){
-  renderProfile(el('profileContent'),{user:{name:user.displayName||'',email:user.email||'',photoURL:user.photoURL||null},rows:display,lang});el('profileContent').hidden=false;el('profileHistoryTitle').hidden=false;el('profileHistoryTitle').textContent=L.history;el('profileLanguage').hidden=false;el('profileLanguage').textContent=L.language;el('dashboardTitle').textContent=L.profile;el('closeRecords').textContent=L.back;
+  renderProfile(el('profileContent'),{user:{name:user.profileName||user.displayName||'',email:user.email||'',photoURL:user.photoURL||null},rows:display,lang});el('profileContent').hidden=false;el('profileEditor').hidden=false;el('profileHistoryTitle').hidden=false;el('profileHistoryTitle').textContent=L.history;el('profileLanguage').hidden=false;el('profileLanguage').textContent=L.language;el('dashboardTitle').textContent=L.profile;el('closeRecords').textContent=L.back;
  }
  el('stats').hidden=!all;el('stats').replaceChildren(...(all?[['الطلاب المعروضون',new Set(display.map(r=>r.uid)).size],['المحاولات المعروضة',display.length],['الاختبارات التكيفية',display.filter(r=>r.v===3).length]]:[]).map(([label,value])=>{const c=node('div','');c.className='panel fact';c.append(node('strong',value),node('span',label));return c}));
  el('distribution').replaceChildren(...(all?['Pre-A1',...app.levels,'C1','C2','Undetermined'].map(l=>{const n=node('span',l+' · '+display.filter(r=>r.level===l).length);n.className='pill';return n}):[]));
@@ -49,6 +51,7 @@ async function connect(){
  const firebase=I.initializeApp(config),auth=A.initializeAuth?A.initializeAuth(firebase,{persistence:[A.browserLocalPersistence,A.inMemoryPersistence],popupRedirectResolver:A.browserPopupRedirectResolver}):A.getAuth(firebase),db=F.getFirestore(firebase);
  // Persistent Google authentication. Firestore uses the default in-memory cache, with server reads for private results.
  if(!A.initializeAuth)try{await A.setPersistence(auth,A.browserLocalPersistence);}catch(e){if(A.inMemoryPersistence)await A.setPersistence(auth,A.inMemoryPersistence);else throw e;}
+ profiles=profileStore(F,db,auth);
  const attempts=F.collection(db,'placementAttempts'),owner=F.doc(db,'placementConfig','owner'),wording=F.doc(db,'placementConfig','wording');
  function applyEdits(edits){app.bank.forEach((q,i)=>{const change=edits?.[q.id];for(const key of ['question','explanation'])q[key]=typeof change?.[key]==='string'&&change[key].trim()?change[key]:originals[i][key];});}
  F.getDocFromServer(wording).then(d=>applyEdits(d.data()||{})).catch(()=>{});
@@ -57,12 +60,14 @@ async function connect(){
   const old=user?.uid,ticket=++session;authReady=false;admin=false;user=null;all=false;attempt=null;reservation=null;clean();
   if(initialized&&old&&old!==account?.uid)clearPrivate();initialized=true;
   if(app.current()==='records')app.show('home');nav();
-  if(!account){authReady=true;return;}
+  if(!account){clearProfile();authReady=true;return;}
   try{
    const {claims}=await account.getIdTokenResult();if(ticket!==session)return;
    if(claims.email_verified!==true||claims.firebase?.sign_in_provider!=='google.com')throw Error('provider');
-   user={uid:account.uid,name:claims.name||'',email:claims.email,displayName:account.displayName||claims.name||'',photoURL:account.photoURL||null};
-   authReady=true;notice('تم تسجيل الدخول. ستُحفظ المحاولات الجديدة في حسابك.');nav();
+   const verified={uid:account.uid,name:claims.name||'',email:claims.email,displayName:account.displayName||claims.name||'',photoURL:account.photoURL||null};
+   const profile=await profiles.restore(verified);if(ticket!==session)return;
+   user={...verified,profileName:profile.name};
+   authReady=true;notice(profile.synced?'تم تسجيل الدخول. ستُحفظ المحاولات الجديدة في حسابك.':'تعذرت مزامنة الملف الشخصي؛ أعد المحاولة عند توفر الاتصال.');nav();
    try{const d=await F.getDocFromServer(owner);if(ticket===session)admin=d.data()?.email===claims.email;}catch(e){if(ticket===session&&e.code!=='permission-denied')notice('تعذّر التحقق من صلاحية المدير.');}
    if(ticket===session){nav();if(new URLSearchParams(window.location.search).get('account')==='profile'&&app.current()==='home')openDashboard(false);}
   }catch(e){if(ticket===session){notice('تعذّر التحقق من الحساب. سجّل الدخول مجددًا.');await A.signOut(auth);}}
@@ -71,7 +76,7 @@ async function connect(){
  el('consent').onclick=async()=>{el('privacy').close();const provider=new A.GoogleAuthProvider();provider.setCustomParameters({prompt:'select_account'});try{await A.signInWithPopup(auth,provider);}catch(e){notice('لم يكتمل تسجيل الدخول. اسمح بفتح نافذة Google أو تابع كضيف.');}};
  el('leave').onclick=async()=>{
   session++;admin=false;authReady=false;clearPrivate();user=null;nav();
-  try{await A.signOut(auth);location.replace(location.pathname+location.search);}
+  try{await A.signOut(auth);clearProfile();location.replace(location.pathname+location.search);}
   catch(e){notice('تعذّر إنهاء الجلسة. أغلق الصفحة وحاول تسجيل الخروج مجددًا.');}
  };
  async function save(){
@@ -129,10 +134,33 @@ async function connect(){
  }
  function openDashboard(isAdmin){
   if(!user||isAdmin&&!admin)return;source=app.current()==='records'?source:app.current();clean();all=isAdmin;app.show('records');
-  el('adminTools').hidden=!all;el('dashboardTitle').textContent=all?'لوحة المدير':getLabels(lang).profile;el('accountEmail').textContent=all?user.email:'';el('closeRecords').textContent='عودة';el('dashboardTitle').focus();loadPage();
+  el('adminTools').hidden=!all;el('profileEditor').hidden=all;el('registeredStudents').hidden=!all;if(all)loadProfiles();else{el('profileName').value=user.profileName||'';el('profileSaveStatus').textContent='';}el('dashboardTitle').textContent=all?'لوحة المدير':getLabels(lang).profile;el('accountEmail').textContent=all?user.email:'';el('closeRecords').textContent='عودة';el('dashboardTitle').focus();loadPage();
  }
  el('adminBtn').onclick=()=>openDashboard(true);el('historyBtn').onclick=()=>openDashboard(false);
- el('closeRecords').onclick=()=>{all=false;clean();app.show(source);};el('loadMore').onclick=loadPage;el('searchStudent').oninput=renderRows;for(const id of ['filterLevel','filterVersion','filterFrom','filterTo'])el(id).onchange=renderRows;
+ el('closeRecords').onclick=()=>{all=false;clean();app.show(source);};el('loadMore').onclick=loadPage;el('searchStudent').oninput=()=>{renderRows();renderRegistered();};for(const id of ['filterLevel','filterVersion','filterFrom','filterTo'])el(id).onchange=renderRows;
+ function renderRegistered(){
+  const search=el('searchStudent').value.trim().toLowerCase(),list=profileRows.filter(r=>(r.name+' '+r.email).toLowerCase().includes(search));
+  el('registeredEntries').replaceChildren(...list.map(r=>{const tr=node('tr','');for(const value of [r.name,r.email]){const td=node('td',value);td.dir='auto';tr.append(td);}return tr;}));
+  el('registeredStatus').textContent=list.length+' طالبًا من السجلات المحمّلة';
+ }
+ async function loadProfiles(){
+  if(!admin||!all||!user)return;
+  const ticket=session,id=++profileRequest;el('moreProfiles').disabled=true;el('registeredStatus').textContent='جارٍ تحميل الطلاب…';
+  try{
+   const q=F.query(F.collection(db,'placementProfiles'),F.orderBy('updatedAt','desc'),...(profileCursor?[F.startAfter(profileCursor)]:[]),F.limit(50));
+   const page=await F.getDocsFromServer(q);if(ticket!==session||id!==profileRequest||!all)return;
+   profileRows=[...new Map([...profileRows,...page.docs.map(d=>({id:d.id,...d.data()}))].map(r=>[r.id,r])).values()];profileCursor=page.size===50?page.docs.at(-1):null;el('moreProfiles').hidden=!profileCursor;renderRegistered();
+  }catch{if(ticket===session&&id===profileRequest){el('registeredStatus').textContent='تعذّر تحميل سجل الطلاب. تحقق من قواعد Firebase والاتصال.';el('moreProfiles').hidden=false;}}
+  finally{if(id===profileRequest)el('moreProfiles').disabled=false;}
+ }
+ el('moreProfiles').onclick=loadProfiles;
+ el('saveProfileName').onclick=async()=>{
+  const mine=user,ticket=session,name=cleanName(el('profileName').value);if(!mine||all||!name){el('profileSaveStatus').textContent='اكتب اسمًا صحيحًا.';return;}
+  el('saveProfileName').disabled=true;el('profileSaveStatus').textContent='جارٍ الحفظ…';
+  try{const saved=await bounded(profiles.save(mine,name));if(ticket!==session||user?.uid!==mine.uid)return;user.profileName=saved;el('profileName').value=saved;el('profileSaveStatus').textContent='تم تحديث الاسم في حسابك وعلى هذا الجهاز.';renderRows();}
+  catch{if(ticket===session)el('profileSaveStatus').textContent='تعذّر تأكيد الحفظ في Firebase. حاول مرة أخرى.';}
+  finally{el('saveProfileName').disabled=false;}
+ };
  el('profileLanguage').onclick=()=>{if(!user||all)return;lang=lang==='ar'?'en':'ar';renderRows();};
  el('downloadResults').onclick=async()=>{
   if(!admin||!all||!user)return;const ticket=session,uid=user.uid;
@@ -151,3 +179,4 @@ async function connect(){
  nav();
 }
 if(config&&googleEnabled)connect().catch(error=>{console.warn('Placement account initialization:',error?.code||error?.message||'unknown error');notice('خدمة الحسابات غير متاحة الآن. يمكنك متابعة الاختبار كضيف.');el('notice').title=String(error?.code||error?.message||'unknown').slice(0,200);el('guestSignIn').disabled=true;});
+

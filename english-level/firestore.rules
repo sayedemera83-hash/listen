@@ -77,6 +77,29 @@ service cloud.firestore {
    allow get: if true;
    allow create,update: if owner() && request.resource.data.keys().size() <= 300;
   }
+  // placementProfiles/{uid}: private name and verified email, managed by that account.
+  // The already trusted site owner may read profiles for the requested admin dashboard.
+  function validProfile(d, uid) {
+   return d.keys().hasAll(['uid','name','email','createdAt','updatedAt'])
+    && d.keys().hasOnly(['uid','name','email','createdAt','updatedAt'])
+    && d.uid is string && d.uid.size() > 0 && d.uid.size() <= 128
+    && d.uid == uid && d.uid == request.auth.uid
+    && d.name is string && d.name.size() > 0 && d.name.size() <= 100
+    && d.name.matches('.*[^\\s\\p{Z}].*')
+    && d.email is string && d.email.size() > 0 && d.email.size() <= 320
+    && d.email == request.auth.token.email
+    && d.createdAt is timestamp && d.updatedAt == request.time;
+  }
+  match /placementProfiles/{uid} {
+   allow get: if googleUser() && (request.auth.uid == uid || owner());
+   allow list: if owner() && request.query.limit <= 50;
+   allow create: if googleUser() && request.auth.uid == uid
+    && validProfile(request.resource.data, uid) && request.resource.data.createdAt == request.time;
+   allow update: if googleUser() && request.auth.uid == uid
+    && validProfile(request.resource.data, uid) && request.resource.data.createdAt == resource.data.createdAt;
+   allow delete: if false;
+  }
   match /{document=**} { allow read,write: if false; }
  }
 }
+
