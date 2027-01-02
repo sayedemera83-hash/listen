@@ -28,6 +28,7 @@ function refreshAccess(){
  $("loginStep").hidden=!!uid;$("nameStep").hidden=!uid;$("entryDialog").setAttribute("aria-labelledby",uid?"nameTitle":"entryTitle");
  $("confirmName").disabled=!uid||!name||nameSaving;
  $("homeWelcome").textContent=registered?"أهلًا، "+registered:"";
+ $("homeLogin").hidden=!!registered;$("homeLogin").textContent=uid?"إكمال التسجيل":"تسجيل الدخول";
  $("start").textContent=registered?"ابدأ الاختبار":"ابدأ كضيف";$("start").disabled=false;$("homeActions").hidden=false;
  $("resume").hidden=!visibleAttempt();$("resume").disabled=!visibleAttempt();$("resume").textContent=state?.finished?"عرض آخر نتيجة":"استكمال المحاولة";
  if(entryRequested&&registered)closeEntry();else setEntryOpen(entryRequested);
@@ -89,6 +90,7 @@ function showResult(){
  window.adaptiveCloud?.refresh();
 }
 $("cloudSave").onclick=()=>{requestLogin();$("loginStatus").textContent="إذا لم تبدأ خدمة التسجيل، تحقق من الاتصال وأعد تحميل الصفحة.";$("retryLogin").hidden=false;$("retryLogin").onclick=()=>window.location.reload();};
+$("homeLogin").onclick=()=>{requestLogin();if(!window.adaptiveCloud){$("loginStatus").textContent="إذا لم تبدأ خدمة التسجيل، تحقق من الاتصال وأعد تحميل الصفحة.";$("retryLogin").hidden=false;$("retryLogin").onclick=()=>window.location.reload();}};
 $("start").onclick=start;$("again").onclick=()=>{show("home");refreshHome();};
 $("saveExit").onclick=()=>{save();show("home");refreshHome();};
 $("studentName").oninput=refreshAccess;$("confirmName").onclick=confirmName;

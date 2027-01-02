@@ -13,3 +13,7 @@ html[data-theme=dark] body:not(.learning){--ce-paper:#132437;--ce-ink:#e6edf5;--
 #result{position:relative;isolation:isolate}
 #result::after{content:"COLLECT ENGLISH · SAYED EMERA";position:absolute;inset-inline:5%;top:48%;text-align:center;transform:rotate(-24deg);font-size:clamp(1rem,4vw,3rem);font-weight:850;letter-spacing:.08em;color:#0F2537;opacity:.055;pointer-events:none;z-index:2;white-space:normal}
 @media print{#result::after{font-size:25pt;opacity:.09;color:#0F2537;print-color-adjust:exact;-webkit-print-color-adjust:exact}}
+
+#home .home-buttons .home-login{min-height:56px;min-width:180px;border:2px solid var(--ce-blue);color:var(--ce-blue);background:white;font-weight:750;border-radius:12px}
+#home .home-buttons .home-login:hover{background:#eaf1fc}
+@media(max-width:600px){#home .home-buttons #start,#home .home-buttons .home-login{min-width:0;width:auto;flex:1 1 0;white-space:normal;padding-inline:10px}#home .home-buttons #resume{flex:1 1 100%}}
