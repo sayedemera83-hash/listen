@@ -71,3 +71,15 @@ footer{border-top:1px solid var(--line);padding:22px 12px}
 
 /* Entry credentials unlock the cover; a separate action starts the test. */
 .home-actions{border-top:1px solid var(--line);margin-top:22px;padding-top:16px}.home-welcome{font-weight:700;font-size:1.06rem;margin:0 0 12px!important;color:var(--ink)!important}.home-buttons{display:flex;justify-content:center;gap:10px;flex-wrap:wrap}.home-buttons #start,.home-buttons #resume{width:auto;min-width:160px;margin:0}.entry-dialog #confirmName{width:100%;min-height:49px;border-radius:3px}@media(max-width:480px){.home-buttons #start,.home-buttons #resume{width:100%}}
+
+/* Guest-first guide, actionable report and policy pages. */
+.test-guide{display:grid;gap:10px;text-align:right;margin:22px auto 0;max-width:560px}
+.test-guide>div{padding:12px 15px;border-right:3px solid var(--gold);background:var(--bg);display:grid;gap:2px}
+.test-guide span{font-size:.88rem;color:var(--muted)}
+.feedback-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.feedback-card{border:1px solid var(--line);border-top:3px solid var(--gold);padding:12px 15px;break-inside:avoid}
+.feedback-card p{margin:5px 0;font-size:.92rem}.feedback-card a,footer a,.actions a,.policy a{color:var(--teal);overflow-wrap:anywhere}
+.actions a{align-self:center}.policy{max-width:800px;margin:auto}.policy h2{border-bottom:1px solid var(--line);padding-bottom:5px}.policy ul{padding-inline-start:22px}.policy .note{margin-top:20px}
+#localNotice{max-width:800px;margin:10px auto}
+@media(max-width:600px){.feedback-grid{grid-template-columns:1fr}.score{gap:8px}.score strong{white-space:normal;font-size:.85rem}}
+@media print{@page{size:A4;margin:12mm}body{font-size:10pt;color:#111!important;background:#fff!important}.report-head{color:#111!important}.report-head .level{color:#111!important}#result h2{margin:9px 0 5px;font-size:12pt}.feedback-grid{grid-template-columns:1fr 1fr;gap:5px}.feedback-card{padding:5px 8px}.feedback-card p{font-size:9pt}.score,.band{padding:3px 0}.note{padding:6px;font-size:9pt}#localNotice,.cloudResult,dialog,#shareStatus{display:none!important}}

@@ -3,39 +3,34 @@
 "use strict";
 const C=window.AdaptiveCore,$=id=>document.getElementById(id),pool=C.getPool(QUESTION_BANK,window.ADAPTIVE_EXTRA),byId=new Map(pool.map(q=>[q.id,q]));
 const KEY="collectEnglish:adaptive:v3",HISTORY=KEY+":history",skillsAR={Grammar:"القواعد",Vocabulary:"المفردات",Reading:"القراءة",Listening:"الاستماع"};
-let state=null,storageOK=true,token=0,media=null,utterance=null,timer=null,busy=false,task=null,taskLevel=null,recording=null,stream=null,recordUrl=null,recognizer=null,recPending=false,taskEpoch=0;
+const GUEST=KEY+":guest";
+let state=null,storageOK=true,token=0,media=null,utterance=null,timer=null,busy=false,confirmed=null,nameSaving=false,entryRequested=false;
 function read(key){try{return JSON.parse(localStorage.getItem(key)||"null");}catch{return null;}}
-function write(key,value){try{localStorage.setItem(key,JSON.stringify(value));}catch{storageOK=false;$("storageNotice").textContent="التخزين المحلي غير متاح؛ لا يمكن ضمان استكمال المحاولة بعد الإغلاق.";}}
-function save(){if(state)write(KEY,state);}
-let entryElapsed=false,confirmed=null;
-let nameSaving=false;
+function write(key,value){try{if(value===null)localStorage.removeItem(key);else localStorage.setItem(key,JSON.stringify(value));}catch{storageOK=false;$("localNotice").hidden=false;$("localNotice").textContent="التخزين المحلي غير متاح؛ لا يمكن ضمان استكمال المحاولة بعد الإغلاق.";}}
+function save(){if(state)write(state.ownerUid?KEY:GUEST,state);}
+function activeUid(){return window.adaptiveCloud?.uid()||null;}
+function hasName(value){return typeof value==="string"&&value.trim().length>0;}
 function confirmedName(uid){return uid&&confirmed?.uid===uid&&hasName(confirmed.name)?confirmed.name:"";}
-async function confirmName(){const uid=activeUid(),name=enteredName();if(!uid||!name||nameSaving)return;nameSaving=true;refreshAccess();
- $("startAccess").textContent="جارٍ حفظ الاسم…";
- try{const saved=await window.adaptiveCloud.saveName(name);if(uid!==activeUid())return;confirmed={uid,name:saved};$("studentName").value=saved;show("home");refreshAccess();$("start").focus();}
+function enteredName(){return $("studentName").value.trim().slice(0,100);}
+function visibleAttempt(){return C.validState(state,pool)&&(!state.ownerUid||state.ownerUid===activeUid()&&!!confirmedName(activeUid()));}
+function setEntryOpen(open){const d=$("entryDialog");if(open&&!d.open){if(typeof d.showModal==="function")d.showModal();else d.setAttribute("open","");}else if(!open&&d.open){if(typeof d.close==="function")d.close();else d.removeAttribute("open");}}
+function closeEntry(){entryRequested=false;setEntryOpen(false);}
+function show(name){closeEntry();cancelAudio();["home","test","result"].forEach(id=>$(id).hidden=id!==name);window.scrollTo(0,0);}
+function requestLogin(){entryRequested=true;refreshAccess();}
+async function confirmName(){
+ const uid=activeUid(),name=enteredName();if(!uid||!name||nameSaving)return;nameSaving=true;refreshAccess();$("startAccess").textContent="جارٍ حفظ الاسم…";
+ try{const saved=await window.adaptiveCloud.saveName(name);if(uid!==activeUid())return;confirmed={uid,name:saved};$("studentName").value=saved;closeEntry();refreshAccess();window.adaptiveCloud.refresh();}
  catch{if(uid===activeUid())$("startAccess").textContent="تعذّر حفظ الاسم؛ تحقق من الاتصال وحاول مرة أخرى.";}
  finally{nameSaving=false;$("confirmName").disabled=!activeUid()||!enteredName();}
 }
-function setEntryOpen(open){const dialog=$("entryDialog");if(open&&!dialog.open){if(typeof dialog.showModal==='function')dialog.showModal();else dialog.setAttribute('open','');}else if(!open&&dialog.open){if(typeof dialog.close==='function')dialog.close();else dialog.removeAttribute('open');}}
-function show(name){if(name!=="home")setEntryOpen(false);cancelAudio();if(name!=="production"){taskEpoch++;stopRecording();stopRecognition();}["home","test","result","production"].forEach(id=>$(id).hidden=id!==name);window.scrollTo(0,0);}
-function activeUid(){return window.adaptiveCloud?.uid()||null;}
-function enteredName(){return $("studentName").value.trim().slice(0,100);}
-function hasName(value){return typeof value==="string"&&value.trim().length>0;}
-function ownedAttempt(uid){return !!uid&&C.validState(state,pool)&&state.ownerUid===uid;}
 function refreshAccess(){
- const uid=activeUid(),name=enteredName(),registered=confirmedName(uid),owned=ownedAttempt(uid),wasName=!$("nameStep").hidden;
- $("loginStep").hidden=!!uid;$("nameStep").hidden=!uid;$("entryDialog").setAttribute("aria-labelledby",uid?"nameTitle":"entryTitle");if(!uid&&wasName)$("studentName").value="";
+ const uid=activeUid(),registered=confirmedName(uid),name=enteredName();
+ $("loginStep").hidden=!!uid;$("nameStep").hidden=!uid;$("entryDialog").setAttribute("aria-labelledby",uid?"nameTitle":"entryTitle");
  $("confirmName").disabled=!uid||!name||nameSaving;
- $("homeActions").hidden=!registered;
  $("homeWelcome").textContent=registered?"أهلًا، "+registered:"";
- $("start").disabled=!registered;
- $("resume").hidden=!owned||!registered;
- $("resume").disabled=!owned||!registered;
- $("resume").textContent=state?.finished?"عرض آخر نتيجة":"استكمال المحاولة";
- $("startAccess").textContent=uid&&!name?"اكتب اسم الطالب ثم اضغط تأكيد الاسم.":"";
- if(!storageOK)$("storageNotice").textContent="التخزين المحلي غير متاح؛ لا يمكن ضمان استكمال المحاولة بعد الإغلاق.";
- if(!uid&&$("home").hidden){save();show("home");}
- const shouldOpen=entryElapsed&&!$("home").hidden&&!registered,wasOpen=$("entryDialog").open;setEntryOpen(shouldOpen);if(shouldOpen&&uid&&(!wasOpen||!wasName))$("studentName").focus();
+ $("start").textContent=registered?"ابدأ الاختبار":"ابدأ كضيف";$("start").disabled=false;$("homeActions").hidden=false;
+ $("resume").hidden=!visibleAttempt();$("resume").disabled=!visibleAttempt();$("resume").textContent=state?.finished?"عرض آخر نتيجة":"استكمال المحاولة";
+ if(entryRequested&&registered)closeEntry();else setEntryOpen(entryRequested);
 }
 function refreshHome(){refreshAccess();}
 function newRound(level){
@@ -43,8 +38,9 @@ function newRound(level){
  const items=C.draw(pool,level,used,history),ids=items.map(i=>i.id);
  write(HISTORY,[...new Set(history.filter(id=>!ids.includes(id))),...ids]);state.current={level,items};state.pos=0;save();
 }
-function start(){const uid=activeUid(),entered=confirmedName(uid);if(!uid||!entered){refreshAccess();return;}if(ownedAttempt(uid)&&!state.finished&&!confirm("هل تريد بدء محاولة جديدة بدل المحاولة الحالية؟"))return;
- state={ownerUid:uid,version:1,rounds:[],current:null,pos:0,finished:false,name:entered,startedAt:new Date().toISOString(),id:"CE-"+Date.now().toString(36).toUpperCase()+"-"+Math.random().toString(36).slice(2,6).toUpperCase()};newRound(C.next([],pool));show("test");render();}
+function start(){const entered=confirmedName(activeUid()),uid=entered?activeUid():null;if(visibleAttempt()&&!state.finished&&!confirm("هل تريد بدء محاولة جديدة بدل المحاولة الحالية؟"))return;
+ if(uid&&state&&!state.ownerUid)write(GUEST,null);
+ state={ownerUid:uid,version:1,rounds:[],current:null,pos:0,finished:false,name:entered||"",startedAt:new Date().toISOString(),id:"CE-"+Date.now().toString(36).toUpperCase()+"-"+Math.random().toString(36).slice(2,6).toUpperCase()};newRound(C.next([],pool));show("test");render();}
 function current(){let item=state.current.items[state.pos];return [item,byId.get(item.id)];}
 function setAudioStatus(text){$("audioStatus").textContent=text;}
 function cancelAudio(){token++;busy=false;clearTimeout(timer);if(media){media.onended=media.onerror=null;media.pause();media=null;}if(utterance&&"speechSynthesis" in window){utterance.onend=utterance.onerror=null;window.speechSynthesis.cancel();utterance=null;}}
@@ -62,7 +58,7 @@ function clip(q,done,fail,started){
  try{let a=new Audio(q.audioPath);media=a;a.onplaying=()=>{if(t===token){clearTimeout(timer);started();timer=setTimeout(fallback,120000);}};a.onended=()=>finish(done);a.onerror=fallback;timer=setTimeout(fallback,12000);Promise.resolve(a.play()).catch(fallback);}catch{fallback();}
 }
 function render(){
- if(state.finished){showResult();return;}const [i,q]=current();const count=state.rounds.length*4+state.pos;
+ if(state.finished){showResult();return;}const [i,q]=current();$("reportQuestion").href="mailto:sayed.social.ems@gmail.com?subject="+encodeURIComponent("Collect English – سؤال "+q.id);const count=state.rounds.length*4+state.pos;
  $("step").textContent="السؤال "+(count+1)+" · المجموعة "+(state.rounds.length+1);$("progressText").textContent=count+" إجابة مكتملة";$("progress").value=count;
  $("skill").textContent=q.skill;$("question").textContent=q.question;$("passage").hidden=!q.passage;$("passage").textContent=q.passage||"";
  const audio=q.skill==="Listening";$("audioBox").hidden=!audio;$("listen").disabled=busy;$("listen").textContent=i.heard?"استمع مرة أخرى":"استمع إلى المقطع";$("skipAudio").disabled=busy;
@@ -80,49 +76,40 @@ function node(tag,text,cls){let n=document.createElement(tag);n.textContent=text
 function showResult(){
  const r=C.report(state.rounds,pool);show("result");
  $("resultLevel").textContent=r.level==="Undetermined"?"غير حاسم":r.level==="Pre-A1"?"< A1":r.level;
- const date=new Date(state.completedAt);$("reportMeta").textContent=[state.name||"طالب",r.count+" سؤالًا · "+r.assessed+" مُقيّمًا",Number.isNaN(+date)?"":date.toLocaleDateString("ar-EG"),state.id].filter(Boolean).join(" · ");
+ const date=new Date(state.completedAt);$("reportMeta").textContent=[state.name||"ضيف",r.count+" سؤالًا · "+r.assessed+" مُقيّمًا",Number.isNaN(+date)?"":date.toLocaleDateString("ar-EG"),state.id].filter(Boolean).join(" · ");
  $("reportWarning").textContent=r.uncertain?"النتيجة غير حاسمة بالكامل: بعض الحدود لم تُؤكد أو كانت الإجابات متباينة/ناقصة. يُنصح بمحاولة أخرى أو تقييم المدرس.":"هذا تقدير أولي من عينة قصيرة؛ لا يمثل اختبار CEFR معايرًا أو شهادة معتمدة.";
  $("skillScores").replaceChildren(...C.SKILLS.map(s=>{let v=r.skills[s],box=node("div","","score"),bar=document.createElement("meter");bar.max=Math.max(v.assessed,1);bar.value=v.correct;bar.setAttribute("aria-label",skillsAR[s]);box.append(node("span",skillsAR[s]),bar,node("strong",v.assessed?v.correct+"/"+v.assessed+(v.skipped?" (+"+v.skipped+" skipped)":""):"لم يُقيّم"));return box;}));
  const labels={pass:"اجتاز المجموعة",fail:"لم يجتز المجموعة",mixed:"نتيجة مختلطة"};
  $("bandScores").replaceChildren(...r.bands.filter(b=>b.rounds).map(b=>{const div=node("div","","band");div.append(node("strong",b.level),node("span",b.correct+" / "+b.assessed+" · "+labels[b.decision]));return div;}));
+ const feedback=window.StudyPlan?.build(r)||[];
+ $("skillFeedback").replaceChildren(...feedback.map(x=>{const box=node("article","","feedback-card");box.append(node("strong",skillsAR[x.skill]),node("p",x.feedback));return box;}));
+ $("studyPlan").replaceChildren(...feedback.map(x=>{const box=node("article","","feedback-card");box.append(node("strong",skillsAR[x.skill]),node("p",x.lesson));if(x.skill==="Listening"){const a=node("a","تدرب على القراءة والاستماع");a.href="../";box.append(a);}return box;}));
  window.adaptiveCloud?.refresh();
 }
-const criteria={speaking:["أجبت عن المطلوب بأمثلة مناسبة","الكلام مفهوم والنطق واضح","ربطت الأفكار وتحدثت باسترسال مناسب","استخدمت مفردات وتراكيب مناسبة للمهمة"],writing:["غطيت المطلوب","نظمت الأفكار وترابطت الجمل","استخدمت مفردات وقواعد مناسبة","راعيت أسلوب المهمة والإملاء والترقيم"]};
-function clearRecording(){stopRecording();if(recordUrl){URL.revokeObjectURL(recordUrl);recordUrl=null;}$("recorded").hidden=true;$("recorded").removeAttribute("src");$("saveRecording").hidden=true;$("recordStatus").textContent="";}
-function chooseTask(level){taskEpoch++;cancelAudio();stopRecognition();clearRecording();taskLevel=level;const list=(productionVariants[level]||window.ADAPTIVE_TASKS[level]);if(!list?.length)return;
- const previous=task;let alternatives=list.filter(x=>x!==previous);task=alternatives[Math.floor(Math.random()*alternatives.length)]||list[0];
- $("taskLevel").value=level;$("situation").textContent=task.situation;$("writingPrompt").textContent=task.writing+" ("+task.min+"–"+task.max+" words)";
- $("turns").replaceChildren(...task.turns.map(t=>{const d=node("div","","turn"),p=node("p",t),b=node("button","استمع إلى السؤال");p.dir="ltr";b.onclick=()=>clip({text:t,level},()=>{},()=>{$("recordStatus").textContent="النطق الآلي غير متاح. اقرأ السؤال المكتوب.";},()=>{});d.append(p,b);return d;}));
- $("writing").value="";$("transcript").value="";for(const kind of ["speaking","writing"]){$(""+kind+"Rubric").replaceChildren(...criteria[kind].map((x,index)=>{const lb=node("label",x),sel=document.createElement("select");sel.setAttribute("aria-label",x);sel.id=kind+"Rate"+index;for(const [v,label] of [["","اختر"],["0","لم يتحقق"],["1","جزئيًا"],["2","تحقق"]]){let o=node("option",label);o.value=v;sel.append(o);}sel.onchange=()=>rubric(kind);lb.append(sel);return lb;}));rubric(kind);}
- updateMetrics();
-}
-function rubric(kind){const vals=criteria[kind].map((_,i)=>$(kind+"Rate"+i)?.value||"");$(""+kind+"Score").textContent=vals.some(x=>x==="")?"أكمل المعايير الأربعة للتقييم الذاتي أو تقييم المدرس.":"درجة المعايير: "+vals.reduce((s,x)=>s+Number(x),0)+" / 8. لا تدخل في مستوى الاختبار الموضوعي.";}
-function updateMetrics(){
- const w=C.writingFeedback($("writing").value,task?.min||1,task?.max||999),s=C.writingFeedback($("transcript").value,1,9999);
- $("writingMetrics").textContent="الكلمات: "+w.words+" · كلمات مختلفة: "+w.unique+" · جمل تقريبية: "+w.sentences+" · "+(w.target==="within"?"ضمن المدى المقترح":w.target==="short"?"أقل من الطول المقترح":"أطول من المقترح")+(w.words&&!w.ends?" · تأكد من علامة الترقيم في النهاية.":"")+(w.repeated.length?" · راجع التكرار إن كان غير ضروري: "+w.repeated.map(x=>x[0]+" ("+x[1]+")").join("، "):"");
- $("speakingMetrics").textContent=s.words?"الكلمات في النص: "+s.words+" · كلمات مختلفة: "+s.unique+" · راجع الوضوح، النطق والترابط مع المدرس.":"أضف نص الإجابة للحصول على مؤشرات لغوية بسيطة؛ لم يتم تقييم النطق.";
-}
-function stopRecording(){if(recording&&recording.state!=="inactive"){try{recording.stop();}catch{}}else if(stream){stream.getTracks().forEach(t=>t.stop());stream=null;}}
-function stopRecognition(){if(recognizer){try{recognizer.stop();}catch{}recognizer=null;}$("stopTranscribe").hidden=true;}
-$("record").onclick=async()=>{if(recPending||recording&&recording.state!=="inactive"||recognizer)return;if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder){$("recordStatus").textContent="التسجيل غير مدعوم على هذا المتصفح.";return;}cancelAudio();recPending=true;const epoch=taskEpoch;$("record").disabled=true;try{const s=await navigator.mediaDevices.getUserMedia({audio:true});if($("production").hidden||epoch!==taskEpoch){s.getTracks().forEach(t=>t.stop());return;}stream=s;const recorder=new MediaRecorder(s),chunks=[];recording=recorder;recorder.ondataavailable=e=>{if(e.data.size)chunks.push(e.data);};recorder.onstop=()=>{s.getTracks().forEach(t=>t.stop());stream=null;recording=null;$("record").disabled=false;$("stopRecord").disabled=true;if(chunks.length&&!$("production").hidden&&epoch===taskEpoch){if(recordUrl)URL.revokeObjectURL(recordUrl);const type=recorder.mimeType||chunks[0].type||"audio/webm";recordUrl=URL.createObjectURL(new Blob(chunks,{type}));$("recorded").src=recordUrl;$("recorded").hidden=false;$("saveRecording").href=recordUrl;$("saveRecording").download="collect-english-speaking."+(type.includes("mp4")?"m4a":type.includes("ogg")?"ogg":"webm");$("saveRecording").hidden=false;$("recordStatus").textContent="تم حفظ التسجيل مؤقتًا في الصفحة.";} };recorder.start();$("stopRecord").disabled=false;$("recordStatus").textContent="جارٍ التسجيل…";}catch{$("recordStatus").textContent="تعذر التسجيل؛ تحقق من إذن الميكروفون.";}finally{recPending=false;$("record").disabled=!!recording;}};
-$("stopRecord").onclick=stopRecording;
-const Recognition=window.SpeechRecognition||window.webkitSpeechRecognition;
-if(Recognition){$("transcribe").hidden=false;$("transcribe").onclick=()=>{if(recognizer||recording||recPending)return;if(!confirm("ميزة التفريغ اختيارية، وقد يرسل المتصفح الصوت إلى خدمة التعرف الخاصة به. هل تريد استخدامها؟"))return;cancelAudio();try{const r=new Recognition();recognizer=r;r.lang="en-US";r.continuous=true;r.interimResults=false;r.onresult=e=>{if(recognizer!==r)return;for(let j=e.resultIndex;j<e.results.length;j++)if(e.results[j].isFinal)$("transcript").value+=e.results[j][0].transcript+" ";updateMetrics();};r.onerror=()=>{$("recordStatus").textContent="لم يكتمل التفريغ. يمكنك كتابة النص يدويًا.";};r.onend=()=>{if(recognizer===r)recognizer=null;$("stopTranscribe").hidden=true;};r.start();$("stopTranscribe").hidden=false;}catch{recognizer=null;$("recordStatus").textContent="التفريغ غير متاح.";}};
- $("stopTranscribe").onclick=stopRecognition;}
-function exportPractice(){const fields={level:taskLevel,prompt:task.writing,writing:$("writing").value,speakingPrompts:task.turns,speakingTranscript:$("transcript").value,writingRubric:criteria.writing.map((x,i)=>[x,$("writingRate"+i).value]),speakingRubric:criteria.speaking.map((x,i)=>[x,$("speakingRate"+i).value]),note:"Educational practice, not certified or automatically graded."};const a=document.createElement("a"),url=URL.createObjectURL(new Blob([JSON.stringify(fields,null,2)],{type:"application/json;charset=utf-8"}));a.href=url;a.download="collect-english-practice.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),5000);}
-$("exportPractice").onclick=exportPractice;$("writing").oninput=updateMetrics;$("transcript").oninput=updateMetrics;
-$("practice").onclick=()=>{const r=C.report(state.rounds,pool);show("production");chooseTask(C.LEVELS.includes(r.level)?r.level:"A1");};$("taskLevel").onchange=()=>{if(recording||recPending||recognizer){stopRecording();stopRecognition();}$("taskLevel").blur();chooseTask($("taskLevel").value);};$("newTask").onclick=()=>{if(confirm("بدء مهمة أخرى سيزيل الإجابة الحالية من الصفحة. هل تريد المتابعة؟"))chooseTask($("taskLevel").value);};
-$("backResult").onclick=showResult;$("start").onclick=start;$("again").onclick=()=>{show("home");refreshHome();};$("saveExit").onclick=()=>{save();show("home");refreshHome();};$("studentName").oninput=refreshAccess;$("confirmName").onclick=confirmName;$("studentName").addEventListener("keydown",e=>{if(e.key==="Enter"&&!$("confirmName").disabled){e.preventDefault();confirmName();}});$("entryDialog").addEventListener("cancel",e=>e.preventDefault());$("resume").onclick=()=>{const uid=activeUid();if(!ownedAttempt(uid)||!confirmedName(uid)){refreshAccess();return;}if(!hasName(state.name)){const name=confirmedName(uid);if(!name){refreshAccess();return;}state.name=name;save();}if(state.finished)showResult();else{show("test");render();}};$("print").onclick=()=>window.print();
-window.addEventListener("pagehide",()=>{save();cancelAudio();stopRecording();stopRecognition();});
-try{const saved=read(KEY);if(C.validState(saved,pool))state=saved;}catch{}
+$("cloudSave").onclick=()=>{requestLogin();$("loginStatus").textContent="إذا لم تبدأ خدمة التسجيل، تحقق من الاتصال وأعد تحميل الصفحة.";$("retryLogin").hidden=false;$("retryLogin").onclick=()=>window.location.reload();};
+$("start").onclick=start;$("again").onclick=()=>{show("home");refreshHome();};
+$("saveExit").onclick=()=>{save();show("home");refreshHome();};
+$("studentName").oninput=refreshAccess;$("confirmName").onclick=confirmName;
+$("studentName").addEventListener("keydown",e=>{if(e.key==="Enter"&&!$("confirmName").disabled){e.preventDefault();confirmName();}});
+$("closeEntry").onclick=closeEntry;$("entryDialog").addEventListener("cancel",e=>{e.preventDefault();closeEntry();});
+$("resume").onclick=()=>{if(!visibleAttempt())return;if(state.finished)showResult();else{show("test");render();}};
+$("print").onclick=()=>window.print();
+$("share").onclick=async()=>{if(!visibleAttempt()||!state.finished)return;const r=C.report(state.rounds,pool);const text="Collect English | تقدير تعليمي غير معتمد: "+(r.level==="Undetermined"?"غير حاسم":r.level)+"\n"+C.SKILLS.map(s=>skillsAR[s]+": "+(r.skills[s].assessed?r.skills[s].correct+"/"+r.skills[s].assessed:"لم يُقيّم")).join(" · ")+"\nhttps://sayedemera83-hash.github.io/listen/english-level/";try{if(navigator.share)await navigator.share({title:"Collect English",text});else if(navigator.clipboard)await navigator.clipboard.writeText(text);else throw Error("clipboard");$("shareStatus").textContent=navigator.share?"":"تم نسخ النتيجة دون بيانات شخصية.";}catch(e){if(e.name!=="AbortError")$("shareStatus").textContent="تعذرت المشاركة؛ يمكنك طباعة التقرير أو حفظ PDF.";}};
+window.addEventListener("pagehide",()=>{save();cancelAudio();});
+try{const guest=read(GUEST),old=read(KEY);if(C.validState(guest,pool)&&!guest.ownerUid)state=guest;else if(C.validState(old,pool)&&!old.ownerUid){state=old;state.name="";delete state.receipt;save();write(KEY,null);}}catch{}
 window.adaptiveBridge={
- refreshAccess,
- snapshot(){return state?.finished&&state.ownerUid===activeUid()&&!!activeUid()&&hasName(state.name)?{id:state.id,rounds:state.rounds,ownerUid:state.ownerUid,name:state.name,receipt:state.receipt||null}:null;},
- claim(id,uid,docId){if(!state?.finished||state.id!==id||!uid||uid!==activeUid()||state.ownerUid!==uid||!hasName(state.name))return null;if(state.receipt&&(state.receipt.uid!==uid||!/^[A-Za-z0-9]{20}$/.test(state.receipt.docId)))return null;state.ownerUid=uid;state.receipt??={uid,docId,saved:false};save();return state.receipt;},
+ refreshAccess,requestLogin,
+ snapshot(){return visibleAttempt()&&state.finished?{id:state.id,rounds:state.rounds,ownerUid:state.ownerUid||null,name:state.name,receipt:state.receipt||null}:null;},
+ adoptGuest(id,uid){const name=confirmedName(uid);if(!state?.finished||state.id!==id||!name||uid!==activeUid()||state.ownerUid&&state.ownerUid!==uid)return null;
+  if(!state.ownerUid){state.ownerUid=uid;state.name=name;save();write(GUEST,null);showResult();}return this.snapshot();},
+ claim(id,uid,docId){if(!state?.finished||state.id!==id||!uid||uid!==activeUid()||state.ownerUid!==uid||!hasName(state.name))return null;if(state.receipt&&(state.receipt.uid!==uid||!/^[A-Za-z0-9]{20}$/.test(state.receipt.docId)))return null;state.receipt??={uid,docId,saved:false};save();return state.receipt;},
  saved(id,uid,docId){if(state?.id===id&&state.receipt?.uid===uid&&state.receipt?.docId===docId){state.receipt.saved=true;save();return true;}return false;},
- checkOwner(uid,profileName=""){confirmed=uid&&hasName(profileName)?{uid,name:profileName}:null;if(!uid)$("studentName").value="";if(state?.ownerUid&&state.ownerUid!==uid){state=null;write(KEY,null);$("studentName").value="";clearRecording();$("writing").value="";$("transcript").value="";show("home");}else if(uid&&state?.ownerUid===uid&&hasName(state.name)&&!enteredName()){$("studentName").value=state.name;}if(confirmed)$("studentName").value=confirmed.name;refreshAccess();}
+ checkOwner(uid,profileName=""){confirmed=uid&&hasName(profileName)?{uid,name:profileName}:null;
+  $("studentName").value=confirmed?.name||"";
+  if(state?.ownerUid&&state.ownerUid!==uid){state=null;write(KEY,null);show("home");}
+  const old=read(KEY);if(!uid&&old?.ownerUid)write(KEY,null);else if(uid&&old?.ownerUid&&old.ownerUid!==uid)write(KEY,null);
+  if(!state&&uid&&confirmed&&C.validState(old,pool)&&old.ownerUid===uid)state=old;
+  refreshAccess();}
 };
 refreshHome();
-setTimeout(()=>{entryElapsed=true;refreshAccess();},3000);
 })();
-
