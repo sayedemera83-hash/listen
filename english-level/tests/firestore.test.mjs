@@ -51,4 +51,22 @@ await test('typed student name preserved for V3 only; verified account identity 
  for(const fields of [{uid:'B'},{email:'b@example.test'},{name:'Impostor'},{v:2,answers},{role:'admin'}])await assertFails(setDoc(badRef,{...typed,...fields}));
  await assertFails(updateDoc(ref,{studentName:'Changed'}));await assertFails(updateDoc(doc(O,'placementAttempts',ref.id),{studentName:'Changed'}));await assertFails(setDoc(doc(guest,'placementAttempts',badRef.id),typed));
 });
+await test('paid book content requires an administrator-approved purchase; no self-grant or public reads',async()=>{
+ const content={payload:'[[\"u1-1-x1\",\"Example\",\"مثال\",1]]',updatedAt:serverTimestamp()};
+ await assertFails(setDoc(doc(A,'bookContent','unit-1'),content));
+ await assertFails(setDoc(doc(A,'bookAccess','A'),{active:true,updatedAt:serverTimestamp()}));
+ await assertSucceeds(setDoc(doc(O,'bookContent','unit-1'),content));
+ await assertFails(setDoc(doc(O,'bookContent','unit-9'),content));
+ await assertFails(getDoc(doc(guest,'bookContent','unit-1')));
+ await assertFails(getDoc(doc(A,'bookContent','unit-1')));
+ await assertSucceeds(setDoc(doc(O,'bookAccess','A'),{active:true,updatedAt:serverTimestamp()}));
+ await assertSucceeds(getDoc(doc(A,'bookContent','unit-1')));
+ await assertFails(getDoc(doc(B,'bookContent','unit-1')));
+ await assertFails(getDoc(doc(B,'bookAccess','A')));
+ await assertFails(setDoc(doc(A,'bookAccess','A'),{active:true,updatedAt:serverTimestamp()}));
+ await assertFails(getDocs(collection(A,'bookContent')));
+ await assertSucceeds(setDoc(doc(O,'bookAccess','A'),{active:false,updatedAt:serverTimestamp()}));
+ await assertFails(getDoc(doc(A,'bookContent','unit-1')));
+});
 await env.cleanup();fs.writeFileSync('tests/firestore-results.json',JSON.stringify(tests,null,2));console.log('Summary',tests.filter(t=>t[1]==='PASS').length+'/'+tests.length);
+

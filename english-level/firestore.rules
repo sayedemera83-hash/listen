@@ -99,6 +99,32 @@ service cloud.firestore {
     && validProfile(request.resource.data, uid) && request.resource.data.createdAt == resource.data.createdAt;
    allow delete: if false;
   }
+  // bookAccess/{uid}: administrator-confirmed purchase, no payment or personal data.
+  // bookContent/unit-[1-8]: private JSON payload (one document per unit), no public listing.
+  function bookBuyer() {
+   return googleUser() && exists(/databases/$(database)/documents/bookAccess/$(request.auth.uid))
+    && get(/databases/$(database)/documents/bookAccess/$(request.auth.uid)).data.active == true;
+  }
+  function validBookAccess(d, uid) {
+   return uid.size() > 0 && uid.size() <= 128
+    && d.keys().hasAll(['active','updatedAt']) && d.keys().hasOnly(['active','updatedAt'])
+    && d.active is bool && d.updatedAt == request.time;
+  }
+  function validBookContent(d) {
+   return d.keys().hasAll(['payload','updatedAt']) && d.keys().hasOnly(['payload','updatedAt'])
+    && d.payload is string && d.payload.size() > 2 && d.payload.size() <= 600000
+    && d.updatedAt == request.time;
+  }
+  match /bookAccess/{uid} {
+   allow get: if googleUser() && (request.auth.uid == uid || owner());
+   allow create,update: if owner() && validBookAccess(request.resource.data, uid);
+   allow list,delete: if false;
+  }
+  match /bookContent/{unit} {
+   allow get: if unit.matches('unit-[1-8]') && (owner() || bookBuyer());
+   allow create,update: if owner() && unit.matches('unit-[1-8]') && validBookContent(request.resource.data);
+   allow list,delete: if false;
+  }
   match /{document=**} { allow read,write: if false; }
  }
 }
