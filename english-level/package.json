@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node quality.test.mjs && node tests/scoring.test.mjs && node tests/profile.test.mjs && node tests/audio.test.mjs && node tests/ui-dom.test.mjs && node tests/account-init.test.mjs && node adaptive.test.mjs && node adaptive-model.test.mjs && node adaptive-account.test.mjs && node tests/adaptive-entry.test.mjs && node tests/kokoro-audio.test.mjs",
+    "test": "node quality.test.mjs && node tests/scoring.test.mjs && node tests/profile.test.mjs && node tests/audio.test.mjs && node tests/ui-dom.test.mjs && node tests/account-init.test.mjs && node adaptive.test.mjs && node adaptive-model.test.mjs && node adaptive-account.test.mjs && node tests/adaptive-entry.test.mjs && node tests/kokoro-audio.test.mjs && node tests/learning.test.mjs",
     "test:rules": "firebase emulators:exec --only firestore --project demo-placement-spark 'node tests/firestore.test.mjs'"
   },
   "devDependencies": {

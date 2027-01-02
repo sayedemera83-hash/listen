@@ -75,10 +75,12 @@ $("next").onclick=()=>{if(busy||current()[0].answer===null)return;cancelAudio();
 function node(tag,text,cls){let n=document.createElement(tag);n.textContent=text;if(cls)n.className=cls;return n;}
 function showResult(){
  const r=C.report(state.rounds,pool);show("result");
+ const firm=!r.uncertain&&r.assessed>=16,mid=r.level!=="Undetermined"&&r.assessed>=12&&r.skills.Listening.assessed>0;
+ $("confidence").textContent="قوة أدلة التقدير: "+(firm?"جيدة":mid?"متوسطة":"محدودة")+" · مؤشر إرشادي يعتمد على عدد الإجابات وتناسق المجموعات والاستماع، وليس نسبة ثقة إحصائية أو معايرة رسمية.";
  $("resultLevel").textContent=r.level==="Undetermined"?"غير حاسم":r.level==="Pre-A1"?"< A1":r.level;
  const date=new Date(state.completedAt);$("reportMeta").textContent=[state.name||"ضيف",r.count+" سؤالًا · "+r.assessed+" مُقيّمًا",Number.isNaN(+date)?"":date.toLocaleDateString("ar-EG"),state.id].filter(Boolean).join(" · ");
  $("reportWarning").textContent=r.uncertain?"النتيجة غير حاسمة بالكامل: بعض الحدود لم تُؤكد أو كانت الإجابات متباينة/ناقصة. يُنصح بمحاولة أخرى أو تقييم المدرس.":"هذا تقدير أولي من عينة قصيرة؛ لا يمثل اختبار CEFR معايرًا أو شهادة معتمدة.";
- $("skillScores").replaceChildren(...C.SKILLS.map(s=>{let v=r.skills[s],box=node("div","","score"),bar=document.createElement("meter");bar.max=Math.max(v.assessed,1);bar.value=v.correct;bar.setAttribute("aria-label",skillsAR[s]);box.append(node("span",skillsAR[s]),bar,node("strong",v.assessed?v.correct+"/"+v.assessed+(v.skipped?" (+"+v.skipped+" skipped)":""):"لم يُقيّم"));return box;}));
+ $("skillScores").replaceChildren(...C.SKILLS.map(s=>{let v=r.skills[s],box=node("div","","score"),bar=document.createElement("meter");bar.max=Math.max(v.assessed,1);bar.value=v.correct;bar.setAttribute("aria-label",skillsAR[s]);box.append(node("span",skillsAR[s]),bar,node("strong",v.assessed?v.correct+"/"+v.assessed+(v.skipped?" (تخطّى "+v.skipped+")":""):"لم يُقيّم"));return box;}));
  const labels={pass:"اجتاز المجموعة",fail:"لم يجتز المجموعة",mixed:"نتيجة مختلطة"};
  $("bandScores").replaceChildren(...r.bands.filter(b=>b.rounds).map(b=>{const div=node("div","","band");div.append(node("strong",b.level),node("span",b.correct+" / "+b.assessed+" · "+labels[b.decision]));return div;}));
  const feedback=window.StudyPlan?.build(r)||[];

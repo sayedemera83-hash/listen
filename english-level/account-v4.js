@@ -4,6 +4,7 @@ import {makeModel} from './model-v2.mjs';
 import {makeAdaptiveModel} from './adaptive-model.mjs';
 import {renderProfile,getLabels,formatDate} from './profile.mjs';
 import {resultStudentName} from './result-name.mjs';
+import {itemAnalysis,skillAnalysis} from './analytics.mjs';
 const el=id=>document.getElementById(id),app=window.testBridge;
 const node=(tag,text)=>{const n=document.createElement(tag);n.textContent=text;return n};
 const notice=msg=>{el('notice').textContent=msg;el('notice').hidden=!msg};
@@ -22,7 +23,7 @@ function clean(){
  rows=[];cursor=null;more=false;queryId++;profileRows=[];profileCursor=null;profileRequest++;el('registeredStudents').hidden=true;el('registeredEntries').replaceChildren();el('registeredStatus').textContent='';el('moreProfiles').hidden=true;el('profileEditor').hidden=true;el('profileName').value='';el('profileSaveStatus').textContent='';el('searchStudent').value='';for(const id of ['filterLevel','filterVersion','filterFrom','filterTo'])el(id).value='';
  for(const id of ['stats','entries','columns','distribution','accountEmail','recordsNote','profileContent'])el(id).replaceChildren();
  for(const id of ['adminTools','editor','loadMore','profileContent','profileHistoryTitle','profileLanguage'])el(id).hidden=true;
- el('downloadResults').disabled=true;
+ el('downloadResults').disabled=true;el('adminInsights').hidden=true;el('adminSkillStats').replaceChildren();el('adminItemStats').replaceChildren();
 }
 function clearPrivate(){attempt=null;clean();app.clear();notice('');}
 const headersAR=['التاريخ','المستوى','الدرجة','النسبة الوصفية','القواعد','المفردات','القراءة','الاستماع','الإصدار','ملاحظة'];
@@ -37,6 +38,12 @@ function renderRows(){
  }
  el('stats').hidden=!all;el('stats').replaceChildren(...(all?[['الطلاب المعروضون',new Set(display.map(r=>r.uid)).size],['المحاولات المعروضة',display.length],['الاختبارات التكيفية',display.filter(r=>r.v===3).length]]:[]).map(([label,value])=>{const c=node('div','');c.className='panel fact';c.append(node('strong',value),node('span',label));return c}));
  el('distribution').replaceChildren(...(all?['Pre-A1',...app.levels,'C1','C2','Undetermined'].map(l=>{const n=node('span',l+' · '+display.filter(r=>r.level===l).length);n.className='pill';return n}):[]));
+ el('adminInsights').hidden=!all;
+ if(all){
+  const skills=skillAnalysis(display.filter(r=>r.v===3));el('adminSkillStats').replaceChildren(node('h4','الأداء التكيفي حسب المهارة'),...skills.map(x=>{const d=node('div','');d.className='score';const bar=node('progress','');bar.max=Math.max(1,x.n);bar.value=x.right;bar.setAttribute('aria-label',x.skill);d.append(node('span',x.skill),bar,node('strong',x.n?Math.round(x.rate*100)+'% ('+x.right+'/'+x.n+')':'—'));return d;}));
+  const items=itemAnalysis(display,adaptiveModel.decode,window.AdaptiveCore.getPool(app.bank,window.ADAPTIVE_EXTRA)).filter(x=>x.n>=5).slice(0,20);
+  const table=node('table',''),thead=node('thead',''),tr=node('tr','');tr.append(...['السؤال','المستوى / المهارة','الإجابات','نسبة الصحة'].map(x=>node('th',x)));thead.append(tr);const body=node('tbody','');body.append(...items.map(x=>{const row=node('tr','');row.append(...[x.question,x.level+' / '+x.skill,x.n,Math.round(x.rate*100)+'%'].map(v=>node('td',v)));return row;}));table.append(thead,body);el('adminItemStats').replaceChildren(node('h4','الأسئلة الأصعب في العينة'),items.length?table:node('p','لا توجد عينة كافية بعد لكل سؤال.'));
+ }
  const head=node('tr','');head.append(...labels().map(x=>node('th',x)));el('columns').replaceChildren(head);
  el('entries').replaceChildren(...display.map(r=>{const tr=node('tr','');tr.append(...cells(r).map(x=>{const d=node('td',x);d.dir='auto';return d}));return tr}));
  el('downloadResults').disabled=!admin||!all||display.length===0||display.length>500;
@@ -162,6 +169,13 @@ async function connect(){
   finally{el('saveProfileName').disabled=false;}
  };
  el('profileLanguage').onclick=()=>{if(!user||all)return;lang=lang==='ar'?'en':'ar';renderRows();};
+ el('backupLoaded').onclick=async()=>{
+  if(!admin||!all||!user)return;
+  if(!confirm('تنزيل نسخة من النتائج وملفات الطلاب المحمّلة؟ يحتوي الملف على معلومات شخصية. احفظه بشكل آمن.'))return;
+  const ticket=session,uid=user.uid;try{const ownerDoc=await F.getDocFromServer(owner);if(ticket!==session||uid!==user?.uid||!admin||!all||ownerDoc.data()?.email!==user.email)return;
+   const url=URL.createObjectURL(new Blob([JSON.stringify({exportedAt:new Date().toISOString(),scope:'loaded-records-only',attempts:rows,profiles:profileRows},null,2)],{type:'application/json'})),a=node('a','');a.href=url;a.download='collect-english-private-backup.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);
+  }catch{notice('تعذر التحقق من صلاحية النسخة الاحتياطية.');}
+ };
  el('downloadResults').onclick=async()=>{
   if(!admin||!all||!user)return;const ticket=session,uid=user.uid;
   try{

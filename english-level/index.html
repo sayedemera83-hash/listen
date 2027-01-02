@@ -43,9 +43,9 @@ h1,h2,h3,p{margin:0}h1{font-size:clamp(38px,6vw,64px);line-height:1.18;letter-sp
 [hidden]{display:none!important}</style>
 <link rel="stylesheet" href="account.css?v=20270101-collect-book">
 <link rel="stylesheet" href="display-settings.css?v=20270101-home-nav">
-</head>
+<link rel="stylesheet" href="premium.css?v=20270102-platform"><meta name="robots" content="noindex,follow"></head>
 <body>
-<header class="site-header" dir="ltr"><div class="brand"><span dir="ltr" class="book-wordmark">Collect <strong>English</strong></span></div><button type="button" class="secondary menu-toggle" data-nav-toggle aria-label="فتح القائمة" aria-expanded="false" aria-controls="access"><span aria-hidden="true">☰</span><span>القائمة</span></button><nav id="access" class="site-nav" data-nav-menu dir="rtl" aria-label="التنقل الرئيسي" hidden><a href="../">القراءة والاستماع</a><a href="privacy.html">الخصوصية</a><a href="help.html">المساعدة</a><button type="button" class="secondary settings-trigger" data-settings-open>⚙ الإعدادات</button><button id="enter" class="secondary">الدخول بحساب Google</button><button id="historyBtn" class="secondary" hidden>ملفي الشخصي</button><button id="adminBtn" class="secondary" hidden>لوحة المدير</button></nav></header>
+<header class="site-header" dir="ltr"><div class="brand"><span dir="ltr" class="book-wordmark">Collect <strong>English</strong></span></div><button type="button" class="secondary menu-toggle" data-nav-toggle aria-label="فتح القائمة" aria-expanded="false" aria-controls="access"><span aria-hidden="true">☰</span><span>القائمة</span></button><nav id="access" class="site-nav" data-nav-menu dir="rtl" aria-label="التنقل الرئيسي" hidden><a href="../">القراءة والاستماع</a><a href="learn.html">التدريبات</a><a href="book.html">الكتاب</a><a href="privacy.html">الخصوصية</a><a href="help.html">المساعدة</a><button type="button" class="secondary settings-trigger" data-settings-open>⚙ الإعدادات</button><button id="enter" class="secondary">الدخول بحساب Google</button><button id="historyBtn" class="secondary" hidden>ملفي الشخصي</button><button id="adminBtn" class="secondary" hidden>لوحة المدير</button></nav></header>
 <main>
 <div id="notice" role="status" hidden></div>
 <section class="screen" id="records">
@@ -56,7 +56,7 @@ h1,h2,h3,p{margin:0}h1{font-size:clamp(38px,6vw,64px);line-height:1.18;letter-sp
 
 <section id="registeredStudents" class="panel result-card" hidden><h3>الطلاب المسجلون</h3><p id="registeredStatus" role="status"></p><div style="overflow:auto"><table><thead><tr><th>اسم الطالب</th><th>البريد الإلكتروني</th></tr></thead><tbody id="registeredEntries"></tbody></table></div><button id="moreProfiles" class="secondary" hidden>عرض المزيد من الطلاب</button></section><div id="stats" class="facts"></div><div id="distribution"></div>
 <div class="panel" id="recordTable"><table><thead id="columns"></thead><tbody id="entries"></tbody></table></div>
-<p class="smallnote" id="recordsNote"></p><button id="loadMore" class="secondary" hidden>عرض محاولات أقدم</button>
+<section id="adminInsights" class="panel admin-insights" hidden><h3>تحليل أداء المهارات والأسئلة</h3><p class="smallnote">للنتائج المحمّلة والمفلترة فقط. تحليل صعوبة السؤال يعتمد على خمس إجابات على الأقل في الإصدار التكيفي؛ لا يثبت معايرة CEFR.</p><div id="adminSkillStats"></div><div id="adminItemStats"></div><button id="backupLoaded" class="secondary">نسخة احتياطية للسجلات المحمّلة (JSON)</button><p class="smallnote">الملف يتضمن بيانات شخصية. احفظه في مكان خاص؛ ليس نسخة كاملة من قاعدة البيانات.</p></section><p class="smallnote" id="recordsNote"></p><button id="loadMore" class="secondary" hidden>عرض محاولات أقدم</button>
 </section>
 <dialog id="privacy" dir="rtl"><h2>احفظ تقدّمك</h2><p>عند تسجيل الدخول، نحفظ اسمك وبريدك ونتائج المحاولات ومعرّفات الأسئلة لتقليل التكرار. تُصحَّح الإجابات في المتصفح، ويُحفظ سجل الاختيارات للتحليل التعليمي. يمكنك أنت ومدير الموقع الاطلاع على نتائجك. راجع <a href="privacy.html">سياسة الخصوصية</a> للتفاصيل وطلب حذف بياناتك.</p><p>يمكنك إجراء الاختبار كضيف دون حفظ سحابي. سجّل الدخول قبل المحاولة التالية للاحتفاظ بنتائجها.</p><button class="primary" id="consent">متابعة باستخدام Google</button> <button class="secondary" id="cancelLogin">متابعة كضيف</button></dialog>
 <section id="home" class="screen active" aria-labelledby="homeTitle">
@@ -77,7 +77,7 @@ h1,h2,h3,p{margin:0}h1{font-size:clamp(38px,6vw,64px);line-height:1.18;letter-sp
 <div class="result-head"><div class="level-circle" id="levelCode"></div><div><div class="eyebrow">نتيجتك الموضوعية التقديرية</div><h2 id="resultTitle" tabindex="-1"></h2><p id="levelDescription"></p></div></div>
 <p id="scoringWarning" class="warning" role="status" hidden></p><p id="listeningWarning" class="warning" role="status" hidden></p><div id="saved" role="status" hidden></div><button id="retrySave" class="secondary" hidden>إعادة محاولة الحفظ</button><div class="results-grid"><div class="panel result-card"><h3>النتيجة حسب المهارة</h3><div id="overall"></div><div id="skillScores"></div></div><div class="panel result-card"><h3>النتيجة حسب مستوى الأسئلة</h3><div id="levelScores"></div></div></div>
 <div class="warning" id="guidance"></div><div class="panel production-result" hidden><p id="productionHint" class="smallnote"></p><h3>المحادثة والكتابة</h3><p class="smallnote"></p><div class="skill-grid"><div class="production-summary"><h4>المحادثة</h4><p id="speakingSummary">لم تُستكمل المهمة بعد.</p><button id="speakingResult" class="secondary">ابدأ مهمة المحادثة</button></div><div class="production-summary"><h4>الكتابة</h4><p id="writingSummary">لم تُستكمل المهمة بعد.</p><button id="writingResult" class="secondary">ابدأ مهمة الكتابة</button></div></div></div><div id="guestInvitation" class="panel profile-box" hidden><p>نتيجتك الحالية متاحة دون حساب. سجّل الدخول بحساب Google للاحتفاظ بنتائج المحاولات القادمة.</p><button id="guestSignIn" class="secondary">الدخول بحساب Google</button></div><div class="result-actions"><button class="primary" id="showReview">راجع الإجابات والتفسيرات</button><button class="secondary" id="print">طباعة النتيجة</button><button class="secondary" id="restart">اختبار جديد</button></div>
-<div id="review" class="review panel hidden"><h3>مراجعة الإجابات</h3><div id="reviewItems"></div></div><p class="smallnote" id="method"></p>
+<div id="review" class="review panel hidden"><h3>مراجعة الإجابات</h3><div id="reviewItems"></div></div><p class="smallnote" id="method"></p><p class="report-copyright" dir="ltr">© 2027 Sayed Emera · Collect English · All Rights Reserved.</p>
 </section>
 <section id="speaking" class="screen" hidden aria-labelledby="speakingTitle">
 <div class="skill-shell"><div class="skill-header"><div><h2 id="speakingTitle" tabindex="-1">اختبار المحادثة</h2><p>محادثة موجهة بالإنجليزية وتقييم ذاتي</p></div><div><label for="speakingLevel">مستوى المهمة</label><select id="speakingLevel" class="skill-select" aria-label="مستوى مهمة المحادثة"></select></div></div>
@@ -99,7 +99,7 @@ h1,h2,h3,p{margin:0}h1{font-size:clamp(38px,6vw,64px);line-height:1.18;letter-sp
  <button id="settingsReset" type="button" class="settings-reset">استعادة الإعدادات الافتراضية</button>
  <div class="settings-account" id="settingsAccount" hidden><button type="button" id="settingsLogout" class="settings-logout">تسجيل الخروج</button>
  <div id="logoutConfirm" class="logout-confirm" hidden role="group" aria-labelledby="logoutQuestion"><h3 id="logoutQuestion">هل أنت متأكد من تسجيل الخروج؟</h3><p>ستبقى نتائجك المحفوظة في حسابك. قد تفقد المحاولة المحلية غير المحفوظة.</p><div class="settings-actions"><button id="leave" type="button" class="settings-danger" hidden>نعم، تسجيل الخروج</button><button id="logoutCancel" type="button">إلغاء</button></div></div></div>
- </dialog><footer>اعرف مستواك · اختبار تعليمي مستقل مستوحى من CEFR · <a href="privacy.html">سياسة الخصوصية</a> · <a href="help.html">المساعدة</a></footer>
+ </dialog><footer>© 2027 Sayed Emera. All Rights Reserved. · <a href="rights.html">حقوق الملكية</a> · <a href="terms.html">شروط الاستخدام</a> · <a href="privacy.html">الخصوصية</a> · <a href="help.html">المساعدة</a></footer>
 <script src="./bank-300-v2.js"></script>
 <script src="./adaptive-bank.js"></script>
 <script src="./adaptive-core.js"></script>
@@ -412,7 +412,7 @@ window.testBridge={
  }
 };
 </script>
-<script src="display-settings.js?v=20270101-home-nav"></script><script type="module" src="./account-v4.js?v=20270102-profiles"></script>
+<script src="display-settings.js?v=20270101-home-nav"></script><script type="module" src="./account-v4.js?v=20270102-platform"></script>
 </body>
 </html>
 
