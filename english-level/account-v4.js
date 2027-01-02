@@ -19,7 +19,7 @@ function nav(){
  el('guestInvitation').hidden=google||app.current()!=='result';
 }
 function clean(){
- rows=[];cursor=null;more=false;queryId++;profileRows=[];profileCursor=null;profileRequest++;el('registeredStudents').hidden=true;el('profileEditor').hidden=true;el('searchStudent').value='';for(const id of ['filterLevel','filterVersion','filterFrom','filterTo'])el(id).value='';
+ rows=[];cursor=null;more=false;queryId++;profileRows=[];profileCursor=null;profileRequest++;el('registeredStudents').hidden=true;el('registeredEntries').replaceChildren();el('registeredStatus').textContent='';el('moreProfiles').hidden=true;el('profileEditor').hidden=true;el('profileName').value='';el('profileSaveStatus').textContent='';el('searchStudent').value='';for(const id of ['filterLevel','filterVersion','filterFrom','filterTo'])el(id).value='';
  for(const id of ['stats','entries','columns','distribution','accountEmail','recordsNote','profileContent'])el(id).replaceChildren();
  for(const id of ['adminTools','editor','loadMore','profileContent','profileHistoryTitle','profileLanguage'])el(id).hidden=true;
  el('downloadResults').disabled=true;

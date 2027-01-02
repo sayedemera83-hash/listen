@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import {profileStore,clearProfile,cacheProfile,cleanName,bounded,cachedName} from './profile-store.mjs';
 import {makeAdaptiveModel} from './adaptive-model.mjs';
 import {resultStudentName} from './result-name.mjs';
 const read=p=>fs.readFileSync(new URL(p,import.meta.url),'utf8');
@@ -20,20 +21,23 @@ win.adaptiveBridge={
  claim(id,uid,docId){if(!state||state.id!==id||state.ownerUid&&state.ownerUid!==uid)return null;state.ownerUid=uid;state.receipt??={uid,docId,saved:false};return state.receipt;},
  saved(id,uid,docId){if(state?.id===id&&state.receipt.uid===uid&&state.receipt.docId===docId){state.receipt.saved=true;return true;}return false;}
 };
-const elements=Object.fromEntries(['cloudSave','cloudSaveStatus','cloudLogin','cloudLogout','cloudProfile','cloudIdentity'].map(id=>[id,{hidden:false,disabled:true,textContent:''}]));
+const elements=Object.fromEntries(['cloudSave','cloudSaveStatus','cloudLogin','cloudLogout','cloudProfile','cloudIdentity','storageNotice','loginStatus'].map(id=>[id,{hidden:false,disabled:true,textContent:''}]));
 const document={getElementById:id=>elements[id]},records=new Map(),calls=[];
+globalThis.document={cookie:''};globalThis.sessionStorage={getItem:()=>null,removeItem(){}};
+let profileDocs=new Map();const auth={currentUser:null};
 let observer,autoId=0,mode='offline',popup=0;
 const claims=(email,name,provider='google.com')=>({email,name,email_verified:true,firebase:{sign_in_provider:provider}});
 const account=(uid,email,name,provider)=>({uid,getIdTokenResult:async()=>({claims:claims(email,name,provider)})});
 const I={initializeApp:()=>({})};
-const A={getAuth:()=>({}),setPersistence:async()=>{},browserSessionPersistence:{},onAuthStateChanged:(_auth,fn)=>{observer=fn;queueMicrotask(()=>fn(null));},GoogleAuthProvider:class{setCustomParameters(){}},signInWithPopup:async()=>{popup++;await observer(account('A','a@example.test','Student A'));},signOut:async()=>observer(null)};
-const F={getFirestore:()=>({}),collection:(_db,path)=>({path}),doc:(_c,id)=>({id:id||String(++autoId).padStart(20,'A')}),serverTimestamp:()=>({server:true}),getDocFromServer:async ref=>({exists:()=>records.has(ref.id),data:()=>records.get(ref.id)}),setDoc:async(ref,payload)=>{calls.push({id:ref.id,payload});if(mode==='offline')throw Object.assign(Error('Offline'),{code:'unavailable'});records.set(ref.id,payload);if(mode==='ack-lost')throw Object.assign(Error('Acknowledgement lost'),{code:'unavailable'});}};
+const A={getAuth:()=>auth,setPersistence:async()=>{},browserLocalPersistence:{},onAuthStateChanged:(_auth,fn)=>{observer=async account=>{auth.currentUser=account;return fn(account)};queueMicrotask(()=>observer(null));},GoogleAuthProvider:class{setCustomParameters(){}},signInWithPopup:async()=>{popup++;await observer(account('A','a@example.test','Student A'));},signOut:async()=>observer(null)};
+const F={getFirestore:()=>({}),collection:(_db,path)=>({path}),doc:(_c,id,uid)=>({id:uid||id||String(++autoId).padStart(20,'A'),profile:!!uid}),serverTimestamp:()=>({server:true}),getDocFromServer:async ref=>({exists:()=>records.has(ref.id),data:()=>ref.profile?profileDocs.get(ref.id):records.get(ref.id)}),query:()=>({}),where:()=>({}),orderBy:()=>({}),limit:()=>({}),getDocsFromServer:async()=>({docs:[]}),runTransaction:async(_db,fn)=>fn({get:async ref=>({exists:()=>profileDocs.has(ref.id),data:()=>profileDocs.get(ref.id)}),set:(ref,d)=>profileDocs.set(ref.id,d)}),setDoc:async(ref,payload)=>{calls.push({id:ref.id,payload});if(mode==='offline')throw Object.assign(Error('Offline'),{code:'unavailable'});records.set(ref.id,payload);if(mode==='ack-lost')throw Object.assign(Error('Acknowledgement lost'),{code:'unavailable'});}};
 const src=read('./adaptive-account.js').replace(/^import .*;\r?\n/gm,'').replace("await Promise.all(['app','auth','firestore'].map(x=>import('./vendor/firebase-'+x+'.js')))","sdk");
 assert.ok(src.includes('const V3_CLOUD_ENABLED=true;'));
-new Function('config','googleEnabled','makeAdaptiveModel','QUESTION_BANK','window','document','confirm','sdk',src)({},true,makeAdaptiveModel,bank,win,document,()=>true,[I,A,F]);
+new Function('config','googleEnabled','makeAdaptiveModel','QUESTION_BANK','window','document','confirm','sdk','profileStore','clearProfile','cacheProfile','cleanName','bounded',src)({},true,makeAdaptiveModel,bank,win,document,()=>true,[I,A,F],profileStore,clearProfile,cacheProfile,cleanName,bounded);
 for(let i=0;i<12;i++)await Promise.resolve();
 assert.ok(observer);assert.equal(elements.cloudLogin.disabled,false);assert.equal(elements.cloudSave.disabled,true);
 await elements.cloudLogin.onclick();assert.equal(popup,1);assert.equal(win.adaptiveCloud.uid(),'A');assert.equal(elements.cloudSave.disabled,true);
+assert.equal(await win.adaptiveCloud.saveName('Typed Student'),'Typed Student');assert.equal(profileDocs.get('A').name,'Typed Student');assert.equal(profileDocs.get('A').email,'a@example.test');assert.equal(cachedName('A'),'Typed Student');assert.equal(cachedName('B'),'');
 state={id:'test-objective-only',rounds,ownerUid:'A',name:'Typed Student',receipt:null};win.adaptiveCloud.refresh();assert.equal(elements.cloudSave.disabled,false);
 await elements.cloudSave.onclick();assert.equal(calls.length,1);assert.equal(state.receipt.saved,false);assert.match(elements.cloudSaveStatus.textContent,/تعذّر الحفظ/);
 mode='ack-lost';await elements.cloudSave.onclick();assert.equal(calls.length,2);assert.equal(calls[0].id,calls[1].id);assert.equal(records.size,1);assert.equal(state.receipt.saved,true);assert.equal(elements.cloudSave.disabled,true);
@@ -42,3 +46,4 @@ await elements.cloudSave.onclick();assert.equal(calls.length,2);
 await observer(account('B','b@example.test','Student B'));assert.equal(state,null);assert.equal(cleared,1);assert.equal(elements.cloudSave.disabled,true);
 await elements.cloudLogout.onclick();assert.equal(win.adaptiveCloud.uid(),null);assert.equal(records.size,1);
 console.log('PASS V3 mock sign-in, explicit save, offline recovery, idempotent retry, score replay and account isolation.');
+
